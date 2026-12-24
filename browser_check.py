@@ -1,6 +1,7 @@
 """Exercise an explicitly consented synthetic lesson and a repaired write."""
 
-from chrome_flow import check
+from chrome_flow import ROOT, check
+from contract import loads
 
 
 def exercise(d):
@@ -23,6 +24,9 @@ def exercise(d):
     press("repair")
     d.wait("#lesson", "Repair verified")
     d.wait("#lesson", "Saved Hold")
+    export = loads(d.download('[data-act="export"]', "workflow.json"))
+    if export != loads((ROOT / "workflow.sample.json").read_bytes()):
+        raise AssertionError("Browser export and independent handoff fixture differ")
 
 
 if __name__ == "__main__":
