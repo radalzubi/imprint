@@ -2,6 +2,10 @@
 
 [![Verify](https://github.com/radalzubi/imprint/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/radalzubi/imprint/actions/workflows/check.yml)
 
+**[Try Imprint in your browser](https://rad-alzubi.snugcactus.chatgpt.site/imprint/)**
+
+Teach a check in the browser, then export the rule to [Trial](https://rad-alzubi.snugcactus.chatgpt.site/trial/). Browser writes use temporary memory. [Four scripted lessons](vendor_lessons.py) feed a [separate check against public invoice examples](https://github.com/radalzubi/trial/blob/main/EXTERNAL.md).
+
 **You cleared a line with 96 units ordered, 96 received and 96 billed. What would you do if only 95 arrived?**
 
 Show a quantity check once. Imprint replays the decision, finds the closest invoice where two plausible rules disagree, and asks which outcome you want. A receiving slip draws one cell per unit for small invoices. When the last cell turns yellow, you can see exactly which fact changed. The approved rule can run in the local portal or travel as a [versioned data file](workflow.sample.json) to [Trial](https://github.com/radalzubi/trial).
