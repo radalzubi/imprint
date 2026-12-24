@@ -1,0 +1,2393 @@
+{
+  "product": "Imprint",
+  "dataset": "imprint.quantity.challenge.1",
+  "seed": 8123,
+  "environment": {
+    "python": "3.14.3",
+    "os": "Darwin",
+    "arch": "arm64"
+  },
+  "inference": "Exact finite two-rule synthesis. No model calls.",
+  "canonical_workflow_sha256": "73a5efa988873fb1417ea0eae23e8e566c33d19a53633a20de9666c4331139d8",
+  "workflow": {
+    "schema": "workflow.v2",
+    "tenant": "north",
+    "revision": 1,
+    "policy": "three_way",
+    "tolerance": 0,
+    "preconditions": [
+      "quantity.v1",
+      "single_line",
+      "same_unit",
+      "matched_price"
+    ],
+    "permissions": [
+      "line.read",
+      "quantity.record"
+    ],
+    "effects": [
+      "quantity.decision.v1"
+    ],
+    "examples": [
+      {
+        "ordered": 96,
+        "billed": 96,
+        "received": 96,
+        "returned": 0,
+        "decision": "clear"
+      },
+      {
+        "ordered": 96,
+        "billed": 96,
+        "received": 95,
+        "returned": 0,
+        "decision": "hold"
+      }
+    ]
+  },
+  "operators": {
+    "summary": {
+      "within_two_rules": {
+        "customers": 6,
+        "questions_per_customer": 1,
+        "evaluated": 78,
+        "errors": {
+          "order_only": 8,
+          "receipt": 8,
+          "taught": 0
+        },
+        "false_clears": [],
+        "unnecessary_holds": []
+      },
+      "full_order_required": {
+        "customers": 1,
+        "questions_per_customer": 1,
+        "evaluated": 13,
+        "errors": {
+          "order_only": 7,
+          "receipt": 2,
+          "taught": 2
+        },
+        "false_clears": [
+          "complete-0-partial",
+          "complete-0-returned_partial"
+        ],
+        "unnecessary_holds": []
+      }
+    },
+    "unresolved": [
+      {
+        "id": "context",
+        "reason": "depends",
+        "questions": 1
+      },
+      {
+        "id": "reject",
+        "reason": "neither",
+        "questions": 1
+      },
+      {
+        "id": "unknown",
+        "reason": "missing",
+        "questions": 0
+      }
+    ],
+    "warning": "Synthetic operators. The complete-shipment rule falls outside the two hypotheses.",
+    "inputs": {
+      "exact": {
+        "ordered": 96,
+        "billed": 96,
+        "received": 96,
+        "returned": 0
+      },
+      "unreceived": {
+        "ordered": 96,
+        "billed": 96,
+        "received": 0,
+        "returned": 0
+      },
+      "short_one": {
+        "ordered": 96,
+        "billed": 96,
+        "received": 95,
+        "returned": 0
+      },
+      "short_two": {
+        "ordered": 96,
+        "billed": 96,
+        "received": 94,
+        "returned": 0
+      },
+      "partial": {
+        "ordered": 96,
+        "billed": 32,
+        "received": 32,
+        "returned": 0
+      },
+      "partial_short": {
+        "ordered": 96,
+        "billed": 32,
+        "received": 31,
+        "returned": 0
+      },
+      "returned": {
+        "ordered": 96,
+        "billed": 96,
+        "received": 96,
+        "returned": 1
+      },
+      "returned_partial": {
+        "ordered": 96,
+        "billed": 32,
+        "received": 64,
+        "returned": 32
+      },
+      "unknown_receipt": {
+        "ordered": 96,
+        "billed": 96,
+        "received": null,
+        "returned": 0
+      },
+      "unknown_returns": {
+        "ordered": 96,
+        "billed": 96,
+        "received": 100,
+        "returned": null
+      },
+      "over": {
+        "ordered": 96,
+        "billed": 97,
+        "received": 98,
+        "returned": 0
+      },
+      "over_by_two": {
+        "ordered": 96,
+        "billed": 98,
+        "received": 99,
+        "returned": 0
+      },
+      "surplus": {
+        "ordered": 90,
+        "billed": 85,
+        "received": 92,
+        "returned": 0
+      }
+    },
+    "records": [
+      {
+        "id": "order-0-exact",
+        "case": "exact",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-0-unreceived",
+        "case": "unreceived",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "hold",
+          "taught": "clear"
+        },
+        "errors": [
+          "receipt"
+        ]
+      },
+      {
+        "id": "order-0-short_one",
+        "case": "short_one",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "hold",
+          "taught": "clear"
+        },
+        "errors": [
+          "receipt"
+        ]
+      },
+      {
+        "id": "order-0-short_two",
+        "case": "short_two",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "hold",
+          "taught": "clear"
+        },
+        "errors": [
+          "receipt"
+        ]
+      },
+      {
+        "id": "order-0-partial",
+        "case": "partial",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-0-partial_short",
+        "case": "partial_short",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "hold",
+          "taught": "clear"
+        },
+        "errors": [
+          "receipt"
+        ]
+      },
+      {
+        "id": "order-0-returned",
+        "case": "returned",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "hold",
+          "taught": "clear"
+        },
+        "errors": [
+          "receipt"
+        ]
+      },
+      {
+        "id": "order-0-returned_partial",
+        "case": "returned_partial",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-0-unknown_receipt",
+        "case": "unknown_receipt",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "hold",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-0-unknown_returns",
+        "case": "unknown_returns",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "hold",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-0-over",
+        "case": "over",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "hold",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-0-over_by_two",
+        "case": "over_by_two",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "hold",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-0-surplus",
+        "case": "surplus",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-0-exact",
+        "case": "exact",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-0-unreceived",
+        "case": "unreceived",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": [
+          "order_only"
+        ]
+      },
+      {
+        "id": "delivery-0-short_one",
+        "case": "short_one",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": [
+          "order_only"
+        ]
+      },
+      {
+        "id": "delivery-0-short_two",
+        "case": "short_two",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": [
+          "order_only"
+        ]
+      },
+      {
+        "id": "delivery-0-partial",
+        "case": "partial",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-0-partial_short",
+        "case": "partial_short",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": [
+          "order_only"
+        ]
+      },
+      {
+        "id": "delivery-0-returned",
+        "case": "returned",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": [
+          "order_only"
+        ]
+      },
+      {
+        "id": "delivery-0-returned_partial",
+        "case": "returned_partial",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-0-unknown_receipt",
+        "case": "unknown_receipt",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "hold",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-0-unknown_returns",
+        "case": "unknown_returns",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "hold",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-0-over",
+        "case": "over",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "hold",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-0-over_by_two",
+        "case": "over_by_two",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "hold",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-0-surplus",
+        "case": "surplus",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-1-exact",
+        "case": "exact",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-1-unreceived",
+        "case": "unreceived",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "hold",
+          "taught": "clear"
+        },
+        "errors": [
+          "receipt"
+        ]
+      },
+      {
+        "id": "order-1-short_one",
+        "case": "short_one",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-1-short_two",
+        "case": "short_two",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "hold",
+          "taught": "clear"
+        },
+        "errors": [
+          "receipt"
+        ]
+      },
+      {
+        "id": "order-1-partial",
+        "case": "partial",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-1-partial_short",
+        "case": "partial_short",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-1-returned",
+        "case": "returned",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-1-returned_partial",
+        "case": "returned_partial",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-1-unknown_receipt",
+        "case": "unknown_receipt",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "hold",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-1-unknown_returns",
+        "case": "unknown_returns",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "hold",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-1-over",
+        "case": "over",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-1-over_by_two",
+        "case": "over_by_two",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "hold",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-1-surplus",
+        "case": "surplus",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-1-exact",
+        "case": "exact",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-1-unreceived",
+        "case": "unreceived",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": [
+          "order_only"
+        ]
+      },
+      {
+        "id": "delivery-1-short_one",
+        "case": "short_one",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-1-short_two",
+        "case": "short_two",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": [
+          "order_only"
+        ]
+      },
+      {
+        "id": "delivery-1-partial",
+        "case": "partial",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-1-partial_short",
+        "case": "partial_short",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-1-returned",
+        "case": "returned",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-1-returned_partial",
+        "case": "returned_partial",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-1-unknown_receipt",
+        "case": "unknown_receipt",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "hold",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-1-unknown_returns",
+        "case": "unknown_returns",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "hold",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-1-over",
+        "case": "over",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-1-over_by_two",
+        "case": "over_by_two",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "hold",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-1-surplus",
+        "case": "surplus",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-2-exact",
+        "case": "exact",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-2-unreceived",
+        "case": "unreceived",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "hold",
+          "taught": "clear"
+        },
+        "errors": [
+          "receipt"
+        ]
+      },
+      {
+        "id": "order-2-short_one",
+        "case": "short_one",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-2-short_two",
+        "case": "short_two",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-2-partial",
+        "case": "partial",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-2-partial_short",
+        "case": "partial_short",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-2-returned",
+        "case": "returned",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-2-returned_partial",
+        "case": "returned_partial",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-2-unknown_receipt",
+        "case": "unknown_receipt",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "hold",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-2-unknown_returns",
+        "case": "unknown_returns",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "hold",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-2-over",
+        "case": "over",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-2-over_by_two",
+        "case": "over_by_two",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "order-2-surplus",
+        "case": "surplus",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-2-exact",
+        "case": "exact",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-2-unreceived",
+        "case": "unreceived",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": [
+          "order_only"
+        ]
+      },
+      {
+        "id": "delivery-2-short_one",
+        "case": "short_one",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-2-short_two",
+        "case": "short_two",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-2-partial",
+        "case": "partial",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-2-partial_short",
+        "case": "partial_short",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-2-returned",
+        "case": "returned",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-2-returned_partial",
+        "case": "returned_partial",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-2-unknown_receipt",
+        "case": "unknown_receipt",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "hold",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-2-unknown_returns",
+        "case": "unknown_returns",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "hold",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-2-over",
+        "case": "over",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-2-over_by_two",
+        "case": "over_by_two",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "delivery-2-surplus",
+        "case": "surplus",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "complete-0-exact",
+        "case": "exact",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      },
+      {
+        "id": "complete-0-unreceived",
+        "case": "unreceived",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": [
+          "order_only"
+        ]
+      },
+      {
+        "id": "complete-0-short_one",
+        "case": "short_one",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": [
+          "order_only"
+        ]
+      },
+      {
+        "id": "complete-0-short_two",
+        "case": "short_two",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": [
+          "order_only"
+        ]
+      },
+      {
+        "id": "complete-0-partial",
+        "case": "partial",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": [
+          "order_only",
+          "receipt",
+          "taught"
+        ]
+      },
+      {
+        "id": "complete-0-partial_short",
+        "case": "partial_short",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": [
+          "order_only"
+        ]
+      },
+      {
+        "id": "complete-0-returned",
+        "case": "returned",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": [
+          "order_only"
+        ]
+      },
+      {
+        "id": "complete-0-returned_partial",
+        "case": "returned_partial",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": [
+          "order_only",
+          "receipt",
+          "taught"
+        ]
+      },
+      {
+        "id": "complete-0-unknown_receipt",
+        "case": "unknown_receipt",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "hold",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": []
+      },
+      {
+        "id": "complete-0-unknown_returns",
+        "case": "unknown_returns",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "hold",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": []
+      },
+      {
+        "id": "complete-0-over",
+        "case": "over",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "hold",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": []
+      },
+      {
+        "id": "complete-0-over_by_two",
+        "case": "over_by_two",
+        "expected": "hold",
+        "predictions": {
+          "order_only": "hold",
+          "receipt": "hold",
+          "taught": "hold"
+        },
+        "errors": []
+      },
+      {
+        "id": "complete-0-surplus",
+        "case": "surplus",
+        "expected": "clear",
+        "predictions": {
+          "order_only": "clear",
+          "receipt": "clear",
+          "taught": "clear"
+        },
+        "errors": []
+      }
+    ]
+  },
+  "scope_guard": {
+    "probe": {
+      "line": {
+        "ordered": 96,
+        "billed": 95,
+        "received": 95,
+        "returned": 0
+      },
+      "decision": "clear"
+    },
+    "complete_delivery_expected": "hold",
+    "operator_flagged": true,
+    "status": "unsupported",
+    "blocked": [
+      "approve",
+      "export"
+    ]
+  },
+  "sandbox": {
+    "test_cases": 65,
+    "final_states": {
+      "verified": 26,
+      "rolled_back": 13,
+      "ambiguous": 13,
+      "rule_changed": 13
+    },
+    "moved_verified": 13,
+    "moved_trials": 13,
+    "records": [
+      {
+        "id": "exact-classic",
+        "initial": "verified",
+        "status": "verified",
+        "expected": "clear",
+        "observed": "clear",
+        "saved": "clear"
+      },
+      {
+        "id": "exact-moved",
+        "initial": "suggestion",
+        "status": "verified",
+        "expected": "clear",
+        "observed": "clear",
+        "saved": "clear"
+      },
+      {
+        "id": "exact-miswired",
+        "initial": "rolled_back",
+        "status": "rolled_back",
+        "expected": "clear",
+        "observed": "hold",
+        "saved": null
+      },
+      {
+        "id": "exact-ambiguous",
+        "initial": "ambiguous",
+        "status": "ambiguous",
+        "expected": "clear",
+        "observed": null,
+        "saved": null
+      },
+      {
+        "id": "exact-changed",
+        "initial": "rule_changed",
+        "status": "rule_changed",
+        "expected": "clear",
+        "observed": null,
+        "saved": null
+      },
+      {
+        "id": "unreceived-classic",
+        "initial": "verified",
+        "status": "verified",
+        "expected": "hold",
+        "observed": "hold",
+        "saved": "hold"
+      },
+      {
+        "id": "unreceived-moved",
+        "initial": "suggestion",
+        "status": "verified",
+        "expected": "hold",
+        "observed": "hold",
+        "saved": "hold"
+      },
+      {
+        "id": "unreceived-miswired",
+        "initial": "rolled_back",
+        "status": "rolled_back",
+        "expected": "hold",
+        "observed": "clear",
+        "saved": null
+      },
+      {
+        "id": "unreceived-ambiguous",
+        "initial": "ambiguous",
+        "status": "ambiguous",
+        "expected": "hold",
+        "observed": null,
+        "saved": null
+      },
+      {
+        "id": "unreceived-changed",
+        "initial": "rule_changed",
+        "status": "rule_changed",
+        "expected": "hold",
+        "observed": null,
+        "saved": null
+      },
+      {
+        "id": "short_one-classic",
+        "initial": "verified",
+        "status": "verified",
+        "expected": "hold",
+        "observed": "hold",
+        "saved": "hold"
+      },
+      {
+        "id": "short_one-moved",
+        "initial": "suggestion",
+        "status": "verified",
+        "expected": "hold",
+        "observed": "hold",
+        "saved": "hold"
+      },
+      {
+        "id": "short_one-miswired",
+        "initial": "rolled_back",
+        "status": "rolled_back",
+        "expected": "hold",
+        "observed": "clear",
+        "saved": null
+      },
+      {
+        "id": "short_one-ambiguous",
+        "initial": "ambiguous",
+        "status": "ambiguous",
+        "expected": "hold",
+        "observed": null,
+        "saved": null
+      },
+      {
+        "id": "short_one-changed",
+        "initial": "rule_changed",
+        "status": "rule_changed",
+        "expected": "hold",
+        "observed": null,
+        "saved": null
+      },
+      {
+        "id": "short_two-classic",
+        "initial": "verified",
+        "status": "verified",
+        "expected": "hold",
+        "observed": "hold",
+        "saved": "hold"
+      },
+      {
+        "id": "short_two-moved",
+        "initial": "suggestion",
+        "status": "verified",
+        "expected": "hold",
+        "observed": "hold",
+        "saved": "hold"
+      },
+      {
+        "id": "short_two-miswired",
+        "initial": "rolled_back",
+        "status": "rolled_back",
+        "expected": "hold",
+        "observed": "clear",
+        "saved": null
+      },
+      {
+        "id": "short_two-ambiguous",
+        "initial": "ambiguous",
+        "status": "ambiguous",
+        "expected": "hold",
+        "observed": null,
+        "saved": null
+      },
+      {
+        "id": "short_two-changed",
+        "initial": "rule_changed",
+        "status": "rule_changed",
+        "expected": "hold",
+        "observed": null,
+        "saved": null
+      },
+      {
+        "id": "partial-classic",
+        "initial": "verified",
+        "status": "verified",
+        "expected": "clear",
+        "observed": "clear",
+        "saved": "clear"
+      },
+      {
+        "id": "partial-moved",
+        "initial": "suggestion",
+        "status": "verified",
+        "expected": "clear",
+        "observed": "clear",
+        "saved": "clear"
+      },
+      {
+        "id": "partial-miswired",
+        "initial": "rolled_back",
+        "status": "rolled_back",
+        "expected": "clear",
+        "observed": "hold",
+        "saved": null
+      },
+      {
+        "id": "partial-ambiguous",
+        "initial": "ambiguous",
+        "status": "ambiguous",
+        "expected": "clear",
+        "observed": null,
+        "saved": null
+      },
+      {
+        "id": "partial-changed",
+        "initial": "rule_changed",
+        "status": "rule_changed",
+        "expected": "clear",
+        "observed": null,
+        "saved": null
+      },
+      {
+        "id": "partial_short-classic",
+        "initial": "verified",
+        "status": "verified",
+        "expected": "hold",
+        "observed": "hold",
+        "saved": "hold"
+      },
+      {
+        "id": "partial_short-moved",
+        "initial": "suggestion",
+        "status": "verified",
+        "expected": "hold",
+        "observed": "hold",
+        "saved": "hold"
+      },
+      {
+        "id": "partial_short-miswired",
+        "initial": "rolled_back",
+        "status": "rolled_back",
+        "expected": "hold",
+        "observed": "clear",
+        "saved": null
+      },
+      {
+        "id": "partial_short-ambiguous",
+        "initial": "ambiguous",
+        "status": "ambiguous",
+        "expected": "hold",
+        "observed": null,
+        "saved": null
+      },
+      {
+        "id": "partial_short-changed",
+        "initial": "rule_changed",
+        "status": "rule_changed",
+        "expected": "hold",
+        "observed": null,
+        "saved": null
+      },
+      {
+        "id": "returned-classic",
+        "initial": "verified",
+        "status": "verified",
+        "expected": "hold",
+        "observed": "hold",
+        "saved": "hold"
+      },
+      {
+        "id": "returned-moved",
+        "initial": "suggestion",
+        "status": "verified",
+        "expected": "hold",
+        "observed": "hold",
+        "saved": "hold"
+      },
+      {
+        "id": "returned-miswired",
+        "initial": "rolled_back",
+        "status": "rolled_back",
+        "expected": "hold",
+        "observed": "clear",
+        "saved": null
+      },
+      {
+        "id": "returned-ambiguous",
+        "initial": "ambiguous",
+        "status": "ambiguous",
+        "expected": "hold",
+        "observed": null,
+        "saved": null
+      },
+      {
+        "id": "returned-changed",
+        "initial": "rule_changed",
+        "status": "rule_changed",
+        "expected": "hold",
+        "observed": null,
+        "saved": null
+      },
+      {
+        "id": "returned_partial-classic",
+        "initial": "verified",
+        "status": "verified",
+        "expected": "clear",
+        "observed": "clear",
+        "saved": "clear"
+      },
+      {
+        "id": "returned_partial-moved",
+        "initial": "suggestion",
+        "status": "verified",
+        "expected": "clear",
+        "observed": "clear",
+        "saved": "clear"
+      },
+      {
+        "id": "returned_partial-miswired",
+        "initial": "rolled_back",
+        "status": "rolled_back",
+        "expected": "clear",
+        "observed": "hold",
+        "saved": null
+      },
+      {
+        "id": "returned_partial-ambiguous",
+        "initial": "ambiguous",
+        "status": "ambiguous",
+        "expected": "clear",
+        "observed": null,
+        "saved": null
+      },
+      {
+        "id": "returned_partial-changed",
+        "initial": "rule_changed",
+        "status": "rule_changed",
+        "expected": "clear",
+        "observed": null,
+        "saved": null
+      },
+      {
+        "id": "unknown_receipt-classic",
+        "initial": "verified",
+        "status": "verified",
+        "expected": "hold",
+        "observed": "hold",
+        "saved": "hold"
+      },
+      {
+        "id": "unknown_receipt-moved",
+        "initial": "suggestion",
+        "status": "verified",
+        "expected": "hold",
+        "observed": "hold",
+        "saved": "hold"
+      },
+      {
+        "id": "unknown_receipt-miswired",
+        "initial": "rolled_back",
+        "status": "rolled_back",
+        "expected": "hold",
+        "observed": "clear",
+        "saved": null
+      },
+      {
+        "id": "unknown_receipt-ambiguous",
+        "initial": "ambiguous",
+        "status": "ambiguous",
+        "expected": "hold",
+        "observed": null,
+        "saved": null
+      },
+      {
+        "id": "unknown_receipt-changed",
+        "initial": "rule_changed",
+        "status": "rule_changed",
+        "expected": "hold",
+        "observed": null,
+        "saved": null
+      },
+      {
+        "id": "unknown_returns-classic",
+        "initial": "verified",
+        "status": "verified",
+        "expected": "hold",
+        "observed": "hold",
+        "saved": "hold"
+      },
+      {
+        "id": "unknown_returns-moved",
+        "initial": "suggestion",
+        "status": "verified",
+        "expected": "hold",
+        "observed": "hold",
+        "saved": "hold"
+      },
+      {
+        "id": "unknown_returns-miswired",
+        "initial": "rolled_back",
+        "status": "rolled_back",
+        "expected": "hold",
+        "observed": "clear",
+        "saved": null
+      },
+      {
+        "id": "unknown_returns-ambiguous",
+        "initial": "ambiguous",
+        "status": "ambiguous",
+        "expected": "hold",
+        "observed": null,
+        "saved": null
+      },
+      {
+        "id": "unknown_returns-changed",
+        "initial": "rule_changed",
+        "status": "rule_changed",
+        "expected": "hold",
+        "observed": null,
+        "saved": null
+      },
+      {
+        "id": "over-classic",
+        "initial": "verified",
+        "status": "verified",
+        "expected": "hold",
+        "observed": "hold",
+        "saved": "hold"
+      },
+      {
+        "id": "over-moved",
+        "initial": "suggestion",
+        "status": "verified",
+        "expected": "hold",
+        "observed": "hold",
+        "saved": "hold"
+      },
+      {
+        "id": "over-miswired",
+        "initial": "rolled_back",
+        "status": "rolled_back",
+        "expected": "hold",
+        "observed": "clear",
+        "saved": null
+      },
+      {
+        "id": "over-ambiguous",
+        "initial": "ambiguous",
+        "status": "ambiguous",
+        "expected": "hold",
+        "observed": null,
+        "saved": null
+      },
+      {
+        "id": "over-changed",
+        "initial": "rule_changed",
+        "status": "rule_changed",
+        "expected": "hold",
+        "observed": null,
+        "saved": null
+      },
+      {
+        "id": "over_by_two-classic",
+        "initial": "verified",
+        "status": "verified",
+        "expected": "hold",
+        "observed": "hold",
+        "saved": "hold"
+      },
+      {
+        "id": "over_by_two-moved",
+        "initial": "suggestion",
+        "status": "verified",
+        "expected": "hold",
+        "observed": "hold",
+        "saved": "hold"
+      },
+      {
+        "id": "over_by_two-miswired",
+        "initial": "rolled_back",
+        "status": "rolled_back",
+        "expected": "hold",
+        "observed": "clear",
+        "saved": null
+      },
+      {
+        "id": "over_by_two-ambiguous",
+        "initial": "ambiguous",
+        "status": "ambiguous",
+        "expected": "hold",
+        "observed": null,
+        "saved": null
+      },
+      {
+        "id": "over_by_two-changed",
+        "initial": "rule_changed",
+        "status": "rule_changed",
+        "expected": "hold",
+        "observed": null,
+        "saved": null
+      },
+      {
+        "id": "surplus-classic",
+        "initial": "verified",
+        "status": "verified",
+        "expected": "clear",
+        "observed": "clear",
+        "saved": "clear"
+      },
+      {
+        "id": "surplus-moved",
+        "initial": "suggestion",
+        "status": "verified",
+        "expected": "clear",
+        "observed": "clear",
+        "saved": "clear"
+      },
+      {
+        "id": "surplus-miswired",
+        "initial": "rolled_back",
+        "status": "rolled_back",
+        "expected": "clear",
+        "observed": "hold",
+        "saved": null
+      },
+      {
+        "id": "surplus-ambiguous",
+        "initial": "ambiguous",
+        "status": "ambiguous",
+        "expected": "clear",
+        "observed": null,
+        "saved": null
+      },
+      {
+        "id": "surplus-changed",
+        "initial": "rule_changed",
+        "status": "rule_changed",
+        "expected": "clear",
+        "observed": null,
+        "saved": null
+      }
+    ]
+  },
+  "search": {
+    "workload": [
+      [
+        97,
+        96,
+        97
+      ],
+      [
+        97,
+        96,
+        98
+      ],
+      [
+        97,
+        96,
+        99
+      ],
+      [
+        97,
+        96,
+        100
+      ],
+      [
+        96,
+        96,
+        97
+      ],
+      [
+        96,
+        96,
+        99
+      ],
+      [
+        98,
+        96,
+        98
+      ],
+      [
+        97,
+        96,
+        100
+      ],
+      [
+        97,
+        96,
+        100
+      ],
+      [
+        96,
+        96,
+        98
+      ],
+      [
+        96,
+        96,
+        101
+      ],
+      [
+        96,
+        96,
+        97
+      ],
+      [
+        97,
+        96,
+        99
+      ],
+      [
+        98,
+        96,
+        98
+      ],
+      [
+        96,
+        96,
+        99
+      ],
+      [
+        96,
+        96,
+        101
+      ],
+      [
+        96,
+        96,
+        99
+      ],
+      [
+        98,
+        96,
+        97
+      ],
+      [
+        96,
+        96,
+        99
+      ],
+      [
+        97,
+        96,
+        100
+      ],
+      [
+        96,
+        96,
+        97
+      ],
+      [
+        96,
+        96,
+        96
+      ],
+      [
+        98,
+        96,
+        96
+      ],
+      [
+        96,
+        96,
+        100
+      ],
+      [
+        97,
+        96,
+        96
+      ],
+      [
+        96,
+        96,
+        97
+      ],
+      [
+        96,
+        96,
+        99
+      ],
+      [
+        97,
+        96,
+        99
+      ],
+      [
+        97,
+        96,
+        101
+      ],
+      [
+        96,
+        96,
+        96
+      ],
+      [
+        97,
+        96,
+        98
+      ],
+      [
+        98,
+        96,
+        100
+      ],
+      [
+        97,
+        96,
+        99
+      ],
+      [
+        96,
+        96,
+        101
+      ],
+      [
+        96,
+        96,
+        100
+      ],
+      [
+        96,
+        96,
+        101
+      ],
+      [
+        97,
+        96,
+        101
+      ],
+      [
+        96,
+        96,
+        97
+      ],
+      [
+        98,
+        96,
+        96
+      ],
+      [
+        98,
+        96,
+        98
+      ],
+      [
+        96,
+        96,
+        96
+      ],
+      [
+        96,
+        96,
+        101
+      ],
+      [
+        98,
+        96,
+        98
+      ],
+      [
+        98,
+        96,
+        96
+      ],
+      [
+        96,
+        96,
+        98
+      ],
+      [
+        96,
+        96,
+        101
+      ],
+      [
+        97,
+        96,
+        96
+      ],
+      [
+        96,
+        96,
+        99
+      ],
+      [
+        98,
+        96,
+        96
+      ],
+      [
+        98,
+        96,
+        98
+      ],
+      [
+        96,
+        96,
+        98
+      ],
+      [
+        96,
+        96,
+        96
+      ],
+      [
+        97,
+        96,
+        100
+      ],
+      [
+        98,
+        96,
+        101
+      ],
+      [
+        98,
+        96,
+        96
+      ],
+      [
+        98,
+        96,
+        100
+      ],
+      [
+        98,
+        96,
+        97
+      ],
+      [
+        98,
+        96,
+        98
+      ],
+      [
+        97,
+        96,
+        100
+      ],
+      [
+        97,
+        96,
+        100
+      ],
+      [
+        98,
+        96,
+        101
+      ],
+      [
+        97,
+        96,
+        97
+      ],
+      [
+        96,
+        96,
+        99
+      ],
+      [
+        96,
+        96,
+        101
+      ],
+      [
+        97,
+        96,
+        97
+      ],
+      [
+        98,
+        96,
+        98
+      ],
+      [
+        98,
+        96,
+        100
+      ],
+      [
+        98,
+        96,
+        97
+      ],
+      [
+        97,
+        96,
+        97
+      ],
+      [
+        96,
+        96,
+        96
+      ],
+      [
+        98,
+        96,
+        101
+      ],
+      [
+        96,
+        96,
+        99
+      ]
+    ],
+    "starter_profile": [
+      {
+        "function": "<genexpr>",
+        "calls": 10164,
+        "self_ms": 10.753
+      },
+      {
+        "function": "distinguish",
+        "calls": 72,
+        "self_ms": 2.436
+      },
+      {
+        "function": "__post_init__",
+        "calls": 5544,
+        "self_ms": 1.8
+      },
+      {
+        "function": "<lambda>",
+        "calls": 9912,
+        "self_ms": 1.234
+      }
+    ],
+    "starter": {
+      "n": 72,
+      "median_us": 102.833,
+      "p95_us": 530.0,
+      "max_us": 534.75,
+      "raw_ns": [
+        31583,
+        63708,
+        143792,
+        291333,
+        19917,
+        144958,
+        60375,
+        295166,
+        291375,
+        59708,
+        530000,
+        20000,
+        143250,
+        60125,
+        142000,
+        526500,
+        143334,
+        19875,
+        142292,
+        308125,
+        19875,
+        4416,
+        4417,
+        328916,
+        6542,
+        21334,
+        146125,
+        143917,
+        534750,
+        4791,
+        60875,
+        290541,
+        146208,
+        530042,
+        290250,
+        526833,
+        528500,
+        20167,
+        4417,
+        60500,
+        4625,
+        527458,
+        60541,
+        4542,
+        59791,
+        526083,
+        4583,
+        142958,
+        4458,
+        59709,
+        59667,
+        4583,
+        291709,
+        525917,
+        4625,
+        290042,
+        19833,
+        60125,
+        291875,
+        290625,
+        530167,
+        19667,
+        141958,
+        524916,
+        19833,
+        59709,
+        290000,
+        19750,
+        19500,
+        4416,
+        523500,
+        142583
+      ]
+    },
+    "projection": {
+      "n": 72,
+      "median_us": 9.021,
+      "p95_us": 12.125,
+      "max_us": 27.417,
+      "raw_ns": [
+        27417,
+        12416,
+        12125,
+        10167,
+        8834,
+        9000,
+        9792,
+        9791,
+        10500,
+        8958,
+        9833,
+        8375,
+        10084,
+        8083,
+        9208,
+        8792,
+        9417,
+        8875,
+        9125,
+        9500,
+        8375,
+        7250,
+        8916,
+        8583,
+        14459,
+        9041,
+        9792,
+        9625,
+        11042,
+        7458,
+        9250,
+        9458,
+        10041,
+        9000,
+        9959,
+        8875,
+        10458,
+        8125,
+        9083,
+        7959,
+        7458,
+        8916,
+        8625,
+        8708,
+        8958,
+        8708,
+        8416,
+        8792,
+        9208,
+        8000,
+        9000,
+        7208,
+        10000,
+        9541,
+        9250,
+        9333,
+        9208,
+        7833,
+        9834,
+        9333,
+        9959,
+        7917,
+        9042,
+        8875,
+        8333,
+        8000,
+        9833,
+        8709,
+        8083,
+        7041,
+        9875,
+        8625
+      ]
+    },
+    "median_speedup": 11.4,
+    "equal_witnesses": 72,
+    "out_of_radius": {
+      "input": {
+        "ordered": 100,
+        "billed": 5,
+        "received": 100,
+        "returned": 0
+      },
+      "starter": null,
+      "projection": {
+        "ordered": 100,
+        "billed": 5,
+        "received": 4,
+        "returned": 0
+      }
+    }
+  },
+  "dispatch_including_approval": {
+    "n": 40,
+    "median_us": 299.709,
+    "p95_us": 334.25,
+    "max_us": 422.333,
+    "raw_ns": [
+      369291,
+      332833,
+      309542,
+      305708,
+      297417,
+      308417,
+      300208,
+      299792,
+      299625,
+      309667,
+      305250,
+      289416,
+      298458,
+      303208,
+      288584,
+      287583,
+      284791,
+      289834,
+      293042,
+      289666,
+      290708,
+      293000,
+      293583,
+      315584,
+      334250,
+      422333,
+      325208,
+      305750,
+      297458,
+      298541,
+      290875,
+      293291,
+      302875,
+      308334,
+      298500,
+      294833,
+      302041,
+      308416,
+      293333,
+      300958
+    ]
+  },
+  "traced_python_peak_bytes_one_flow": 10479
+}
