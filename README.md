@@ -1,10 +1,16 @@
 # Imprint
 
+[![Verify](https://github.com/radalzubi/imprint/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/radalzubi/imprint/actions/workflows/check.yml)
+
 **You cleared a line with 96 units ordered, 96 received and 96 billed. What would you do if only 95 arrived?**
 
 Show a quantity check once. Imprint replays the decision, finds the closest invoice where two plausible rules disagree, and asks which outcome you want. A receiving slip draws one cell per unit for small invoices. When the last cell turns yellow, you can see exactly which fact changed. The approved rule can run in the local portal or travel as a [versioned data file](workflow.sample.json) to [Trial](https://github.com/radalzubi/trial).
 
 Everything runs on fictional records in a local sandbox. There is no connection to an ERP, permission to approve invoices, screen capture, global input capture or model download.
+
+![The same bill with one unit missing. Order-only and receipt-aware rules now disagree.](docs/desktop.jpg)
+
+[Phone layout](docs/mobile.jpg) · [Browser checks](#browser-checks)
 
 ## Start locally
 
@@ -113,3 +119,9 @@ Access expires after 30 minutes or earlier if the server session ends. Expired l
 [Oracle's matching documentation](https://docs.oracle.com/cd/A60725_05/html/comnls/us/ap/point04.htm) distinguishes order and receipt checks. [Mayer et al.](https://www.microsoft.com/en-us/research/publication/user-interaction-models-disambiguation-programming-example/) investigated directed example questions. [PLDI 2026 research](https://pldi26.sigplan.org/details/pldi-2026-papers/36/Choose-Don-t-Label-Multiple-Choice-Query-Synthesis-for-Program-Disambiguation) motivates explicit choices when intent is ambiguous. [Sola](https://www.sola.ai/articles/world-model-generator/figures-research.html) already demonstrates broad workflow simulation. The narrower hypothesis here is that a consultant will value a portable explanation of the exact customer exception that makes an otherwise plausible automation unsafe.
 
 The cheapest test is one supervised session on two de-identified historical rollouts with different receipt policies. Ask an ERP implementation partner to teach each one, mark missing assumptions, then compare Trial's findings to their previous release checklist. Record questions, elapsed review time, client-confirmed mistakes and false alarms. Ask whether they would pay for the same check at the next release. No partner demand has been validated.
+
+## Browser checks
+
+Chrome records the 96-unit demonstration, chooses Hold for 95 received, tries a return, validates a repaired write and compares the downloaded rule with the shared v2 fixture.
+
+Run `python3 -B -S browser_check.py` in an isolated checkout with Chrome and a matching ChromeDriver on your path. Stop any previous instance first. The test starts its own loopback process, checks 1440 and 390 pixel viewports and saves captures under `dist/browser/`. A phone viewport in headless Chrome does not establish physical device compatibility.
