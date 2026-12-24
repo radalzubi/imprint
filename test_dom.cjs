@@ -88,6 +88,16 @@ async function main(){
   assert.match(text(),/Export blocked/); assert.equal($('[data-act="approve"]'),null);
   await click("undo-full"); await click("approve");
   assert.match(text(),/Both examples verified/);
+  await click("challenges");
+  assert.equal(w.document.querySelectorAll(".example").length,5);
+  assert.match($('[data-act="try-returns"]').textContent,/receipt limit of 95/);
+  assert.equal($('[data-act="try-returns"] .prediction').textContent,"Hold");
+  assert.equal($('[data-act="try-partial"] .prediction').textContent,"Clear");
+  if(process.env.DOM_AXE) await require("./accessibility.cjs")(dom,__dirname,"teach edge cases");
+  await click("try-returns");
+  assert.match(text(),/Predicted Hold/);
+  assert.equal(w.document.querySelectorAll(".cell.returned").length,1);
+  assert.equal($(".stamp"),null);
   await click("run"); assert.match(text(),/button moved/);
   await click("repair"); assert.match(text(),/Repair verified/);
   assert.match(text(),/Saved Hold/);
@@ -103,7 +113,12 @@ async function main(){
   await click("export");
   assert.deepEqual(JSON.parse(await exportData.text()),
     JSON.parse(fs.readFileSync(__dirname+"/workflow.sample.json","utf8")));
-  await click("test-line"); change($("#fixture"),"unknown"); await save();
+  await click("run"); assert.match(text(),/button moved/);
+  await click("challenges"); await click("try-missing");
+  assert.equal($('[data-act="repair"]'),null);
+  assert.equal($(".stamp"),null);
+  assert.match($("#stage").textContent,/Net receipt unknown/);
+  assert.match(text(),/Both rules require a hold/);
   change($("#layout"),"classic"); await click("run");
   assert.match(text(),/unknown input forced a hold/);
   change($("#layout"),"miswired"); await click("run");
@@ -132,10 +147,21 @@ async function main(){
   assert.equal(other.tenant,"south");
   assert.equal(other.tolerance,2);
   assert.equal(other.examples[1].received,93);
+  await click("challenges");
+  assert.equal($('[data-act="try-returns"] .prediction').textContent,"Clear");
+  assert.match($('[data-act="try-limit"]').textContent,/98 billed/);
+  assert.match($('[data-act="try-over"]').textContent,/99 billed/);
+  await click("try-limit"); assert.match(text(),/Predicted Clear/);
+  change($("#layout"),"classic"); await click("run"); assert.match(text(),/Saved Clear/);
+  await click("challenges"); await click("try-over");
+  await click("run"); assert.match(text(),/Saved Hold/);
   await click("amend");
   assert.match(text(),/93 arrived/);
   await click("no"); await click("approve"); await click("export");
   assert.equal(JSON.parse(await exportData.text()).policy,"three_way");
+  await click("challenges"); await click("try-partial"); await click("full");
+  assert.match(text(),/Export blocked/);
+  assert.equal($('[data-act="challenges"]'),null);
   console.log(JSON.stringify({status:"pass",dispatch_requests:requests,engine:"jsdom",visual:false}));
 }
 main().catch(err=>{console.error(err);process.exitCode=1;}).finally(()=>{

@@ -192,6 +192,15 @@ dialog .stack{gap:16px}
 dialog .row{gap:16px}
 dialog h2{font-size:28px}
 dialog p{font-size:15px}
+.examples{display:grid;gap:9px}
+button.example{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;
+  align-items:baseline;text-align:left;padding:12px 14px;line-height:1.35
+}
+button.example:hover,button.example:focus-visible{border-color:var(--purple);background:#f5f3ff}
+.example .prediction{font-size:14px;font-weight:750}
+.case-line,.case-why{grid-column:1/-1;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums}
+.case-why{color:var(--muted);font-size:13px}
 dialog .error{color:var(--warn);font-weight:600}
 dialog .error:empty{display:none}
 dialog .check{font-size:14px}

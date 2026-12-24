@@ -9,7 +9,7 @@ from unittest import TestCase
 from app import Studio
 from contract import decide, loads, validate, LIMIT
 from local_server import TTL
-from sandbox import replay
+from sandbox import challenges, replay
 from synthesis import Line, RULES, infer, nearest, proposal, rank
 
 RAW = Path(__file__).with_name("workflow.sample.json").read_bytes()
@@ -146,7 +146,7 @@ class DashboardChecks(TestCase):
     def call(self,name,**kwargs):
         args = dict(id=self.state["id"],version=self.state["version"],**kwargs)
         result = self.app("/api/"+name,args,"alice")
-        if name != "export":
+        if name not in ("export", "challenges"):
             self.state=result
         return result
 
@@ -154,6 +154,63 @@ class DashboardChecks(TestCase):
         self.call("record",line=LINE,decision="clear")
         self.call("answer",decision="hold")
         self.call("approve",confirmed=True)
+
+    def test_challenges_require_current_approval_and_ownership(self):
+        with self.assertRaises(ValueError):
+            self.call("challenges")
+        self.approve()
+        stale = dict(id=self.state["id"], version=self.state["version"])
+        with self.assertRaises(PermissionError):
+            self.app("/api/challenges", stale, "bob")
+        with self.assertRaises(ValueError):
+            self.call("challenges", tenant="south")
+        with self.assertRaises(ValueError):
+            challenges(self.call("export"), "south")
+        self.call("scope", requires_full=True)
+        with self.assertRaises(ValueError):
+            self.app("/api/challenges", stale, "alice")
+        with self.assertRaises(ValueError):
+            self.call("challenges")
+
+    def test_challenges_preview_only_and_match_real_playback(self):
+        self.approve()
+        self.call("replay", line=LINE, layout="moved")
+        before = deepcopy(self.state)
+        from unittest.mock import patch
+        with patch("sandbox._perform", side_effect=AssertionError("preview wrote a record")):
+            cases = self.call("challenges")
+        self.assertEqual(self.app("/api/read", {"id": self.state["id"]}, "alice"), before)
+        self.assertEqual({key: item["decision"] for key, item in cases.items()},
+                         dict(partial="clear", returns="hold", missing="hold",
+                              limit="clear", over="hold"))
+        self.assertEqual(cases["returns"]["receipt_limit"], 95)
+        self.assertIsNone(cases["missing"]["net"])
+        self.call("discard")
+        with self.assertRaises(ValueError):
+            self.call("repair", confirmed=True)
+        for item in cases.values():
+            actual = self.call("replay", line=item["line"], layout="classic")["run"]
+            self.assertEqual(actual["saved"], item["decision"])
+            self.assertEqual(actual["writes"], 1)
+        self.assertEqual(self.call("export"), SAMPLE)
+
+    def test_challenge_edges_follow_policy_and_allowance(self):
+        for allowance, answer in product((0, 1, 2, 20), ("clear", "hold")):
+            self.state = self.app("/api/start", dict(self.start, tenant="south",
+                                                    tolerance=allowance), "alice")
+            self.call("record", line=LINE, decision="clear")
+            self.call("answer", decision=answer)
+            self.call("approve", confirmed=True)
+            cases = self.call("challenges")
+            self.assertEqual(cases["returns"]["decision"],
+                             "hold" if not allowance and answer=="hold" else "clear")
+            self.assertEqual(cases["returns"]["receipt_limit"],
+                             95+allowance if answer=="hold" else None)
+            self.assertEqual(cases["limit"]["line"]["billed"], 96+allowance)
+            self.assertEqual(cases["over"]["line"]["billed"], 97+allowance)
+            self.assertEqual(cases["limit"]["decision"], "clear")
+            self.assertEqual(cases["over"]["decision"], "hold")
+            self.assertEqual(cases["missing"]["decision"], "hold")
 
     def test_full_exchange_and_edit_revoke(self):
         self.approve()

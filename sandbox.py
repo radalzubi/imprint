@@ -77,3 +77,32 @@ def replay(workflow: dict, tenant: str, line: Line, layout: str, repair=False):
         return dict(result, status="suggestion")
     result.update(_perform(tenant, c, decision))
     return result
+
+
+def challenges(workflow: dict, tenant: str):
+    """Preview fictional lines with the approved evaluator, without touching the portal."""
+    rule = validate(workflow)
+    if rule["schema"] != "workflow.v2" or rule["tenant"] != tenant:
+        raise ValueError("Workflow is outside this sandbox")
+    allowance = rule["tolerance"]
+    limit = 96 + allowance
+    cases = {
+        "partial": Line(96, 32, 32),
+        "returns": Line(96, 96, 96, 1),
+        "missing": Line(96, 96, None),
+        "limit": Line(96, limit, 96),
+        "over": Line(96, limit + 1, 96),
+    }
+    results = {}
+    for key, line in cases.items():
+        quantities = asdict(line)
+        net = line.received - line.returned if line.known else None
+        receipt_check = rule["policy"] == "three_way" and line.known
+        results[key] = dict(
+            line=quantities,
+            decision=decide(rule, **quantities),
+            net=net,
+            order_limit=line.ordered + allowance,
+            receipt_limit=net + allowance if receipt_check else None,
+        )
+    return results

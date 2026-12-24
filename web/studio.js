@@ -7,6 +7,11 @@ const original = () => ({ordered:96, received:96, billed:96, returned:0});
 let sample = original(), testLine = null, lesson = null;
 let tenant = "north", tolerance = 0, layout = "moved", busy = false;
 let editing = null, animation = 0, showRun = false;
+let preview = null, selectedExample = null;
+const challengeNames = {
+  partial:"Partial delivery", returns:"One unit returned", missing:"Missing receipt",
+  limit:"At the allowance", over:"One above the allowance"
+};
 const layouts = {
   moved: "Renamed and reordered buttons", classic: "Original layout",
   ambiguous: "Two possible targets", miswired: "Button saves the wrong decision",
@@ -34,6 +39,7 @@ const observed = () => analysis().trace[1].decision;
 const resetView = () => {
   lesson = null; sample = original(); tenant = "north"; tolerance = 0;
   testLine = null; layout = "moved"; showRun = false;
+  preview = selectedExample = null;
 };
 
 function cells(line) {
@@ -217,11 +223,48 @@ function runResult(run) {
   return '<div class="portal"><div class="layout">'+controls+'</div><div class="result-line"><span>Expected <strong>'+
     expected+'</strong></span><span>Saved <strong>'+(outcomes[run.saved] || "Nothing")+"</strong></span></div></div>"+message;
 }
+function challengeReason(item) {
+  if (item.net===null) return "The receipt is unknown. Both rules require a hold.";
+  const order = "Order limit "+units(item.order_limit);
+  const net = "net receipt "+units(item.net);
+  const receipt = item.receipt_limit===null ? net+" is outside this check" :
+    net+" gives a receipt limit of "+units(item.receipt_limit);
+  return order+" · "+receipt+".";
+}
+async function challenges() {
+  const cases=await request("challenges");
+  preview={id:lesson.id, version:lesson.version, cases};
+  const rows=Object.entries(challengeNames).map(([key,title])=>{
+    const item=cases[key];
+    return button("try-"+key,
+      '<span class="case-name">'+title+'</span><span class="prediction '+item.decision+'">'+
+      outcomes[item.decision]+'</span><span class="case-line">'+receiptInfo(item.line)+
+      '.</span><span class="case-why">'+challengeReason(item)+'</span>', "secondary example");
+  });
+  modal("Where does the rule change?",
+    '<p>'+client()+' · '+policyTitle[analysis().selected]+' · '+count(tolerance)+' tolerance</p>'+
+    '<p class="fine">These are predictions for fictional lines. Choose one to load it into the sandbox. Nothing is written until you run it.</p>'+
+    '<div class="examples">'+rows.join("")+'</div>');
+}
+async function replaceTestLine(line, example=null) {
+  // Revalidate the lesson version and revoke any pending repair before changing the slip.
+  if (lesson.run || example) lesson=await request("discard");
+  testLine={...line}; selectedExample=example; showRun=false;
+  $("#dialog").close(); render({focus:true});
+}
+function exampleNote() {
+  if (!selectedExample) return "";
+  const {title,item}=selectedExample;
+  return note("<b>"+title+" · Predicted "+outcomes[item.decision]+".</b> "+
+    challengeReason(item)+(title===challengeNames.partial?
+      " A full-delivery requirement needs a different rule."+button("full","I require the full delivery","quiet"):""));
+}
 function approvedView() {
   const options = Object.keys(layouts).map(id=>'<option value="'+id+'" '+(layout===id?"selected":"")+'>'+layouts[id]+"</option>").join("");
   return tag("Both examples verified · Revision "+lesson.revision,"good")+heading("Test your rule")+
     '<p class="fine">'+ruleText()+"</p>"+
-    '<div class="run"><label>Sandbox challenge<select id="layout">'+options+"</select></label>"+
+    '<div class="run">'+button("challenges","Check 5 edge cases","secondary wide")+exampleNote()+
+    '<label>Sandbox layout<select id="layout">'+options+"</select></label>"+
     actions(button("run","Run sandbox"),button("test-line","Edit test line","quiet"))+
     '<div id="result" class="stack" aria-live="polite">'+runResult(lesson.run)+"</div></div>"+
     stack(button("export","Export workflow.json","secondary wide"),
@@ -334,6 +377,7 @@ async function update(name,data={},playback=false) {
   tenant = lesson.tenant;
   tolerance = lesson.tolerance;
   showRun = ["replay","repair"].includes(name);
+  if (!showRun || lesson.status!=="approved") selectedExample=null;
   if (name==="read") {
     if (lesson.run) {
       testLine = {...lesson.run.line}; layout = lesson.run.layout; showRun=true;
@@ -378,7 +422,17 @@ async function guard(fn) {
 }
 
 async function act(name) {
+  if (name.startsWith("try-")) {
+    const key=name.slice(4);
+    if (!$("#dialog").open || !Object.hasOwn(challengeNames,key) ||
+        !preview || preview.id!==lesson?.id || preview.version!==lesson.version) {
+      throw Error("Open the edge cases again to check this revision.");
+    }
+    const item=preview.cases[key];
+    return replaceTestLine(item.line,{title:challengeNames[key],item});
+  }
   switch (name) {
+    case "challenges": return challenges();
     case "help": return modal("How Imprint works",
       "<p>Start recording, then choose Clear quantity for the 96-unit line. Watch the replay and decide what you would do if one unit were missing.</p>"+
       "<p>Two rules compete. One checks the order alone. The other also checks what arrived after returns. Unknown counts always hold. The question tests which rule fits.</p>"+
@@ -425,6 +479,12 @@ async function act(name) {
     case "reload": return location.reload();
   }
 }
+$("#dialog").addEventListener("close",()=>{
+  if (!$("#dialog").open) {
+    preview=null;
+    $("#dialog").replaceChildren();
+  }
+});
 document.addEventListener("click",e=>{
   const b=e.target.closest("button[data-act]");
   if (!b || busy) return;
@@ -464,12 +524,7 @@ document.addEventListener("submit",e=>{
   }
   if (editing==="trace") return guard(()=>update("edit",{line,decision:form.elements.decision.value},true));
   if (editing==="test-line") {
-    return guard(async()=>{
-      // Invalidate the pending action on both sides before displaying a new line.
-      if (lesson.run) lesson=await request("discard");
-      testLine=line; showRun=false;
-      $("#dialog").close(); render();
-    });
+    return guard(()=>replaceTestLine(line));
   }
   sample=line; $("#dialog").close(); renderSlip(line);
 });

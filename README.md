@@ -1,6 +1,8 @@
 # Imprint
 
-Show a quantity check once. Imprint replays the decision, finds the closest invoice where two plausible rules disagree, and asks which outcome you want. A receiving slip draws one cell per unit for small invoices. Watch the last cell turn yellow when only 95 of 96 units arrive.
+**You cleared a line with 96 units ordered, 96 received and 96 billed. What would you do if only 95 arrived?**
+
+Show a quantity check once. Imprint replays the decision, finds the closest invoice where two plausible rules disagree, and asks which outcome you want. A receiving slip draws one cell per unit for small invoices. When the last cell turns yellow, you can see exactly which fact changed. The approved rule can run in the local portal or travel as a [versioned data file](workflow.sample.json) to [Trial](https://github.com/radalzubi/trial).
 
 Everything runs on fictional records in a local sandbox. There is no connection to an ERP, permission to approve invoices, screen capture, global input capture or model download.
 
@@ -19,10 +21,26 @@ Open [Imprint on this computer](http://127.0.0.1:8714/). Use Tab to move, Enter 
 1. Start with North and zero tolerance. Choose **Record this check**, then **Clear quantity**. The two recorded actions play back. No other application is observed.
 2. Only 95 arrived. Choose **Hold**. Checking only the order would have allowed the line. Checking the receipt too would have stopped it. **It depends** and **Neither rule** leave the choice unresolved.
 3. Read the partial shipment example. If the entire purchase order must arrive before any billing, choose **I require the full delivery**. Approval and export will be blocked. Otherwise choose **Approve for sandbox testing**.
-4. Choose **Run sandbox** on the renamed layout, then **Test suggested repair**. A quantity result is written to isolated SQLite and read back. **Export workflow.json** creates a local data file suitable for Trial.
+4. Choose **Check 5 edge cases** and select **One unit returned**. Check the predicted hold. Choose **Run sandbox** on the renamed layout, then **Test suggested repair**. A quantity result is written to isolated SQLite and read back. **Export workflow.json** creates a local data file suitable for Trial.
 5. Change the layout to **Button saves the wrong decision** and rerun. The write rolls back. **Customer changed the tolerance** revokes approval and requires a new demonstration.
 
 For another lesson choose **New lesson**, select South, change the allowance and edit the line. A zero receipt is known. Select **Receipt unknown** to see how a missing value differs. **Edit trace** changes the recorded observation, clears any previous answer and approval, and generates a new question. A local file already downloaded stays under your control.
+
+## Try to break a rule
+
+**Check 5 edge cases** runs the approved evaluator on fictional lines with an order of 96. Each row explains the decision and loads that line into the receiving slip. A prediction never writes to the portal. **Run sandbox** tests what the control actually saves. This distinction matters when a button says the correct thing and records the wrong outcome.
+
+| Case | Inputs | Order and receipt, zero allowance | Order only, zero allowance |
+| --- | --- | --- | --- |
+| Partial delivery | 32 received and billed | Clear | Clear |
+| One unit returned | 96 received and billed, 1 returned | Hold | Clear |
+| Missing receipt | 96 billed, receipt unknown | Hold | Hold |
+| At the allowance | 96 received and billed | Clear | Clear |
+| One above the allowance | 96 received, 97 billed | Hold | Hold |
+
+Try a new lesson with a **two-unit allowance**. The last two bills become 98 and 99. The returned unit now fits the stricter rule because 95 net units plus two covers the bill of 96. An unknown receipt still forces a hold. If the partial shipment is unacceptable, choose **I require the full delivery** to revoke approval and block export.
+
+The preview uses the current lesson, owner and version. Selecting a line cancels any pending repair before changing the slip. It leaves the teaching examples unchanged. These probes exercise the learned policy. Independent scoring belongs in a separate evaluation with customer-adjudicated labels.
 
 ## Verify without opening a port
 
@@ -32,7 +50,7 @@ python3 -B -m unittest discover -q && python3 -B audit.py
 
 The command runs unit and adversarial checks and prints raw JSON. [The reference run](checks/audit.json) includes every case, timing sample, seed and failure ID. To create the scripted North demonstration file in a fresh location, use `python3 -B audit.py --export north.json`. It refuses to overwrite a file. This script simulates a user answering Hold and approving the rule. For a human-authored example use the interface.
 
-The optional DOM integration test uses Node and an existing developer installation of jsdom 25.0.1. Run `node test_dom.cjs` where Node can resolve that package. It executes local UI code against the Python dispatcher over a pipe. Browser rendering and native file handling still need a real-browser review.
+The optional DOM integration test uses Node and an existing developer installation of jsdom 25.0.1. Run `node test_dom.cjs` where Node can resolve that package. It executes local UI code against the Python dispatcher over a pipe. With axe-core and @napi-rs/canvas available, run `DOM_AXE=1 node test_dom.cjs` to include accessibility checks on the lesson, edge cases and repaired result. This exercise excludes live browser layout, contrast and touch behavior.
 
 Legacy launch-kit commands remain available.
 

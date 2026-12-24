@@ -9,7 +9,7 @@ from time import monotonic
 
 from contract import integer
 from local_server import TTL, serve
-from sandbox import replay
+from sandbox import challenges, replay
 from synthesis import Line, context, infer, proposal
 
 
@@ -172,10 +172,12 @@ class Studio:
                 _shape(data, "id", "version")
                 del self.lessons[key]
                 return {"forgotten": True}
-            if path == "/api/export":
+            if path in ("/api/export", "/api/challenges"):
                 _shape(data, "id", "version")
                 if lesson.approved is None:
                     raise ValueError("Approval is required for this revision")
+                if path == "/api/challenges":
+                    return challenges(lesson.approved, lesson.tenant)
                 return deepcopy(lesson.approved)
             if path not in COMMANDS:
                 raise ValueError("Unknown studio action")
