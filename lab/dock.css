@@ -66,3 +66,5 @@ button:disabled{color:#635f54;background:#e6e3db;cursor:default}
 @media(max-width:450px){#pallet{max-height:164px}.note{margin-bottom:.6rem}nav{font-size:.8rem}header{gap:.4rem}#matrix span{font-size:.66rem}.legend{font-size:.72rem}.settings{gap:.5rem}#possibilities{font-size:.8rem}.stamp{right:0}#money{margin:.28rem 0 .65rem}.stage article{padding:.7rem}#history>div span{width:100%}}
 @media(max-width:480px){#history button{font-size:.85rem;padding:.35rem .45rem}}
 @media(prefers-reduced-motion:no-preference){#matrix span{transition:background-color .16s,color .16s}}
+#competition{background:#f0e6ca;padding:1rem;border-left:4px solid #943716;margin:1rem 0}
+#competition p{margin:.4rem 0}

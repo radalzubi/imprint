@@ -224,6 +224,9 @@ function refresh(allowDraft=false,probe=null) {
     text("explain","Test an invoice below. Add more evidence to challenge your decision.");
     text("rule",`${net?"Check both order and net receipts":"Check order only"}. Add ${tolerance} units to each limit. Unknown quantities hold.`);
     text("json",JSON.stringify(rule,null,2));
+    const single=Workflow.decide(rule,box(32,32));
+    text("pair",`32 of 96 arrived. At $25 each, INV-A and INV-B each bill $800 for 32. Your rule says ${single.toUpperCase()} on each in isolation. Together they claim 64 cartons, leaving $800 unsupported. Trial tests a separate shared reservation limit.`);
+    el("raceLink").href=trialUrl+"#reserveLedger";
     action("Test & export",()=>{
       el("probe").scrollIntoView({block:"start"});
       el("cases").firstElementChild.focus({preventScroll:true});
