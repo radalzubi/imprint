@@ -68,7 +68,8 @@ function redrawMatrix() {
   const evidence=rows.filter((_,i)=>i!==editing);
   const fitted=Lesson.policies(evidence);
   const x=rule?probeLine():draft;
-  const valid=x && Workflow.valid(x) && (!rule||el("price").valueAsNumber===25);
+  const valid=x && Workflow.valid(x) && (!rule ||
+    (el("price").valueAsNumber===25 && !document.querySelector(".inputs :invalid")));
   const active=valid?fitted.filter(p=>Workflow.decide(p,x)==="clear").length:0;
   const caption=valid ? active+" would pay · "+(fitted.length-active)+" would hold" :
     "Quantity preview paused for review";
@@ -208,7 +209,7 @@ function refresh(allowDraft=false,probe=null) {
       "A full-delivery requirement is outside these rules.": "Revise your answer or remove a conflicting line.");
     action("Try again",()=>{
       if(paused) {paused=false;refresh();}
-      else removeRow(rows.length-1);
+      else removeRow(status.retryIndex);
       el("actions").firstElementChild?.focus();
     },true);
     return;
@@ -289,10 +290,10 @@ function evaluate() {
   el("manipulate").hidden=x.received===null || x.billed>117;
   el("pallet").setAttribute("tabindex",el("manipulate").hidden?"-1":"0");
   el("pallet").setAttribute("role",el("manipulate").hidden?"img":"slider");
-  const rows = x.received===null ? null : x.received-x.returned;
+  const net = x.received===null ? null : x.received-x.returned;
   const amount=usd(price*x.billed);
-  const exposure=rows===null ? "Receipt exposure unknown." : usd(price*Math.max(0,x.billed-rows))+" above net receipts.";
-  const limits="Order limit "+(96+rule.tolerance)+(rule.policy==="three_way" && rows!==null?" · Receipt limit "+(rows+rule.tolerance):"");
+  const exposure=net===null ? "Receipt exposure unknown." : usd(price*Math.max(0,x.billed-net))+" above net receipts.";
+  const limits="Order limit "+(96+rule.tolerance)+(rule.policy==="three_way" && net!==null?" · Receipt limit "+(net+rule.tolerance):"");
   text("result",(price!==25 ? "REVIEW · Price differs from $25. Quantity rule skipped." :
     Workflow.decide(rule,x).toUpperCase()+" · "+(unknown?"Missing receipt.":limits+"."))
     +" Bill "+amount+". "+exposure);
@@ -302,18 +303,18 @@ function evaluate() {
     el("link").value=location.href.split("#")[0]+"#lesson="+encodeURIComponent(JSON.stringify(data));
     el("linkBox").hidden=false;el("link").select();
   };
-  if (price!==25 || rows===null) return;
-  const limit=(rule.policy==="two_way"?96:Math.min(96,rows))+rule.tolerance;
+  if (price!==25 || net===null) return;
+  const limit=(rule.policy==="two_way"?96:Math.min(96,net))+rule.tolerance;
   const opposite=x.billed<=limit?limit+1:limit;
   if(opposite>0) {
     el("flip").hidden=false;
     text("flip",`Try ${opposite} billed → ${x.billed<=limit?"hold":"clear"}`);
     el("flip").onclick=()=>load({...x,billed:opposite});
   }
-  if (x.billed>rows && rows>0) {
-    text("correction",`If you only want to pay for the ${rows} on hand, request a new ${usd(price*rows)} invoice. Paying that amount against ${amount} would leave ${usd(price*(x.billed-rows))} open. This rule only decides whole bills.`);
+  if (x.billed>net && net>0) {
+    text("correction",`If you only want to pay for the ${net} on hand, request a new ${usd(price*net)} invoice. Paying that amount against ${amount} would leave ${usd(price*(x.billed-net))} open. This rule only decides whole bills.`);
     el("correct").hidden=false;
-    el("correct").onclick=()=>load({...x,billed:rows});
+    el("correct").onclick=()=>load({...x,billed:net});
   }
 }
 for(const [label,get] of Object.entries({
@@ -342,9 +343,9 @@ function manipulate() {
   if(rule) return load(x,el("price").valueAsNumber);
   draft=x;notice="";
   if(paused) {paused=false;refresh();return;}
-  if((Lesson.conflict(rows).length || Lesson.decision(rows,allowance()).duplicate>=0) && editing<0) {
-    paused=false;
-    if(rows.length && editing<0) editing=rows.length-1;
+  const retryIndex=Lesson.decision(rows,allowance()).retryIndex;
+  if(retryIndex>=0 && editing<0) {
+    editing=retryIndex;
     refresh();
   } else if(el("tolerance").checkValidity()) updateQuestion();
 }

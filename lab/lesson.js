@@ -29,8 +29,10 @@ const Lesson = (() => {
     const selected=options.filter(p=>p.tolerance===t);
     const contradiction=conflict(rows);
     const duplicate=rows.findIndex((x,i)=>rows.slice(0,i).some(y=>W.key(x)===W.key(y)));
-    const ready=rows.length>=2 && selected.length===1 && duplicate<0;
-    return {options,selected,contradiction,duplicate,ready};
+    // Retry only a witness to failure. A later unrelated answer must survive.
+    const retryIndex=contradiction.at(-1)??duplicate;
+    const ready=rows.length>=2 && rows.length<=12 && selected.length===1 && retryIndex<0;
+    return {options,selected,contradiction,duplicate,retryIndex,ready};
   }
   // For a 96-unit order, a line is described by two minimum passing allowances.
   // Order gap g <= receipt gap h. All gaps below 0 and above 20 collapse to
@@ -41,13 +43,16 @@ const Lesson = (() => {
     if (rows.length===1 && W.key(rows[0])===W.key(box(32,32)) && rows[0].decision==="clear")
       return box(95-t,96);
     let best=null, bestScore=Infinity;
-    for(let g=0;g<=21;g++) for(let h=g;h<=21;h++) {
+    const maxGap=21;
+    const tieRange=(maxGap+1)**2;
+    for(let g=0;g<=maxGap;g++) for(let h=g;h<=maxGap;h++) {
       const billed=96+g;
       const line=box(billed-h,billed);
       const clears=all.filter(p=>W.decide(p,line)==="clear").length;
       if(!clears || clears===all.length) continue;
       // Prefer an even partition, then fewer excess units and a smaller shortage.
-      const score=Math.abs(2*clears-all.length)*1000+g*22+h;
+      const imbalance=Math.abs(2*clears-all.length);
+      const score=imbalance*tieRange+g*(maxGap+1)+h;
       if(score<bestScore) {best=line;bestScore=score;}
     }
     return best;
