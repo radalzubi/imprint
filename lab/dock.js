@@ -1,7 +1,7 @@
 "use strict";
 const el = id => document.getElementById(id);
 const usd = n => n.toLocaleString("en-US",{style:"currency",currency:"USD"});
-const box = (received,billed,returned=0) => ({ordered:96,billed,received,returned});
+const {box}=Lesson;
 const text = (id,s) => { el(id).textContent = s; };
 let rule;
 // A packaged sibling stays local, including offline copies.
@@ -11,6 +11,10 @@ const trialUrl=/\/imprint\/(index\.html)?$/.test(location.pathname) ?
 function pallet(x) {
   const net = x.received === null ? 0 : x.received - x.returned;
   const svg = el("pallet");
+  const amount=rule?el("price").valueAsNumber:25;
+  text("billTotal",Number.isFinite(amount)?usd(amount*x.billed).replace(".00",""):"—");
+  text("billUnits",x.billed+" × "+(Number.isFinite(amount)?usd(amount).replace(".00",""):"—"));
+  svg.setAttribute("aria-valuenow",x.received??0);
   const drawing = x.received+"/"+x.returned;
   if(svg.dataset.drawing===drawing) return;
   svg.dataset.drawing=drawing;
@@ -35,83 +39,227 @@ function pallet(x) {
   }
   svg.innerHTML = art;
   const msg = x.received === null ? "Receipt unknown" : `${net} kept · ${x.returned} returned (red) · ${96-x.received} absent`;
-  svg.setAttribute("aria-label",msg);
+  svg.setAttribute("aria-valuetext",msg);
   text("counts",msg);
 }
 
-function showSpace(examples){
-  const {two_way,three_way}=infer(examples,Workflow);
-  const range=a=>!a.length?'none':a.length===1?'+'+a[0]:'+'+a[0]+' through +'+a.at(-1);
-  text('space', (two_way.length+three_way.length)+' of 42 exportable combinations fit your answers. Order only '+range(two_way)+'. Net receipts '+range(three_way)+'. Each extra unit permits $25 more. The selected allowance is a choice, not a learned price limit.');
+let rows=[], draft=box(32,32), editing=-1, paused=false, notice="";
+const controls=["arrived","returns","bill"];
+const allowance=()=>el("tolerance").valueAsNumber;
+const stage=document.querySelector(".stage");
+const uiButton=(label,fn,primary=false)=>{
+  const b=document.createElement("button");
+  b.textContent=label;
+  if(primary) b.className="primary";
+  b.onclick=fn;
+  return b;
+};
+function invalidate() {
+  rule=null;
+  el("exports").hidden=el("probe").hidden=el("linkBox").hidden=el("lessonBox").hidden=true;
+  el("approve").hidden=false;
+  el("send").removeAttribute("href");
+  text("json","");
 }
-function teach(step=1,replay=null) {
-  rule = null;
-  const answers=step===1?[]:[{...box(32,32),decision:'clear'}];
-  showSpace(answers);
-  el("probe").hidden = el("exports").hidden = true;
-  el("approve").hidden = false;
-  el("actions").replaceChildren();
-  const t = el("tolerance").valueAsNumber;
-  const partial = box(32,32), short = box(95-t,96);
-  const action = (label,fn,primary=false) => {
-    const b = document.createElement("button");
-    b.textContent = label;
-    b.onclick = () => { fn(); if(rule) el("cases").firstElementChild.focus({preventScroll:true});
-      else el("actions").firstElementChild?.focus(); };
-    if(primary) b.className = "primary";
-    el("actions").append(b);
-  };
-  if (!el("tolerance").checkValidity() || !Number.isInteger(t)) {
-    text("phase","Allowance invalid");
-    text("prompt","Enter 0–20 whole units.");
-    text("money",""); text("explain",""); text("candidates","");return;
+function pristine() {
+  return editing<0 && !rows.length && Workflow.key(draft)===Workflow.key(box(32,32));
+}
+function redrawMatrix() {
+  const evidence=rows.filter((_,i)=>i!==editing);
+  const fitted=Lesson.policies(evidence);
+  const x=rule?probeLine():draft;
+  const valid=x && Workflow.valid(x) && (!rule||el("price").valueAsNumber===25);
+  const active=valid?fitted.filter(p=>Workflow.decide(p,x)==="clear").length:0;
+  const caption=valid ? active+" would pay · "+(fitted.length-active)+" would hold" :
+    "Quantity preview paused for review";
+  text("forecast",caption);
+  text("survive",fitted.length+" / 42 fit"+(editing<0?"":" without #"+(editing+1)));
+  const matrix=el("matrix");
+  matrix.setAttribute("aria-label",el("survive").textContent+". "+caption);
+  if(!matrix.children.length){
+    for(const name of ["Order","Net"]) {
+      const line=document.createElement("div");
+      const label=document.createElement("b");label.textContent=name;line.append(label);
+      for(let i=0;i<=20;i++) line.append(document.createElement("span"));
+      matrix.append(line);
+    }
   }
-  const x = step===2 ? short : partial;
+  Lesson.families.forEach((policy,k)=>{
+    const line=matrix.children[k];
+    for(let t=0;t<=20;t++) {
+      const mark=line.children[t+1];
+      const p={policy,tolerance:t};
+      const fits=fitted.some(a=>a.policy===policy && a.tolerance===t);
+      const decision=fits?(valid?Workflow.decide(p,x):"review"):"out";
+      mark.className=decision+(t===allowance()?" preferred":"");
+      mark.textContent={clear:"✓",hold:"–",out:"×",review:"?"}[decision];
+      mark.title=(k?"Net receipts":"Order only")+" +"+t+" · "+(fits?decision:"eliminated");
+    }
+  });
+}
+function historyView(status) {
+  const list=el("history");
+  list.replaceChildren();
+  rows.forEach((x,i)=>{
+    const line=document.createElement("div");
+    const conflict=status.contradiction.includes(i);
+    const summary=document.createElement("span");
+    summary.textContent=`#${i+1} · ${x.received} received − ${x.returned} returned · ${x.billed} billed · ${x.decision==="clear"?"PAY":"HOLD"}`;
+    if(conflict) {line.className="incompatible";summary.textContent+=" · Conflict";}
+    if(editing===i) summary.textContent+=" · Editing";
+    line.append(summary);
+    const edit=uiButton("Edit",()=>{
+      draft=box(x.received,x.billed,x.returned);
+      editing=i;paused=false;notice="";refresh();
+      el("arrived").focus();
+    });
+    const remove=uiButton("Remove",()=>removeRow(i));
+    for(const button of [edit,remove]) button.setAttribute("aria-label",button.textContent+" answer "+(i+1));
+    const oppose=uiButton("Contradict",()=>{
+      if(rows.length>=12) return;
+      draft=box(x.received,x.billed,x.returned);
+      editing=-1;
+      rows.push({...draft,decision:x.decision==="clear"?"hold":"clear"});
+      paused=false;refresh();
+      el("actions").firstElementChild?.focus();
+    });
+    oppose.disabled=rows.length>=12;
+    oppose.setAttribute("aria-label","Contradict answer "+(i+1));
+    line.append(edit,oppose,remove);
+    list.append(line);
+  });
+  const ranges=infer(rows,Workflow);
+  const range=a=>!a.length?"none":a.length===1?"+"+a[0]:"+"+a[0]+" through +"+a.at(-1);
+  text("space",status.options.length+" of 42 exportable combinations fit your answers. Order only "+
+    range(ranges.two_way)+". Net receipts "+range(ranges.three_way)+".");
+  text("why",rows.length ?
+    "Each additional unit permits $25 more on this matched-price order. Your chosen allowance is an assumption." :
+    "Drag the pallet or change the bill, then record a decision. Each answer will appear here.");
+  text("conflict",status.contradiction.length ?
+    "No supported policy fits "+status.contradiction.map(i=>"#"+(i+1)).join(" and ")+". Edit or remove a highlighted answer." :
+    status.duplicate>=0 ? "Repeated quantities at #"+(status.duplicate+1)+". Remove or revise the duplicate before export." : "");
+  el("undo").disabled=!rows.length;
+  el("challenge").disabled=status.options.length<2 || rows.length>=12 || !el("tolerance").checkValidity();
+}
+function removeRow(i) {
+  if(!rows.length) return;
+  const [removed]=rows.splice(i,1);
+  draft=box(removed.received,removed.billed,removed.returned);
+  editing=-1;paused=false;notice="";refresh();
+}
+function choose(decision) {
+  if(!Lesson.valid(draft)) return;
+  const x={...draft,decision};
+  if(editing>=0) rows[editing]=x;
+  else if(rows.length<12) rows.push(x);
+  else return;
+  editing=-1;paused=false;notice="";
+  const status=Lesson.decision(rows,allowance());
+  if(!status.ready && !status.contradiction.length && status.duplicate<0) {
+    const next=Lesson.challenge(rows,allowance());
+    if(next) draft=next;
+    else if(rows.length===1) draft=box(96,96);
+  }
+  refresh(status.ready);
+  el("actions").firstElementChild?.focus();
+}
+function updateQuestion() {
+  const x=draft;
+  const net=x.received-x.returned;
+  const risk=Math.max(0,x.billed-net)*25;
+  text("phase",editing>=0?"Revise answer "+(editing+1):pristine()?"01 / Partial delivery":"Decision "+Math.min(12,rows.length+1)+" / 12");
+  text("prompt",pristine()?"If 32 arrived and only 32 are billed, do you pay for those now?":
+    `${net} on hand. ${x.billed} billed. Pay now?`);
+  text("money",usd(x.billed*25)+" · "+(risk?usd(risk)+" above net receipts.":usd((96-x.billed)*25)+" remains unbilled."));
+  const t=allowance();
+  text("explain",notice || (pristine()?"Pay the whole 32-carton invoice. A bill for all 96 would need correction under strict matching.":
+    `At +${t}, the order permits ${96+t}. The receipt check permits ${net+t}.`));
+  syncControls(draft);
+}
+function syncControls(x) {
+  el("returns").max=x.received;
+  for(const [i,k] of controls.entries()) {
+    const v=[x.received,x.returned,x.billed][i];
+    el(k).value=v;el(k).nextElementSibling.textContent=v;
+  }
   pallet(x);
-  text("phase",step===1 ? "01 / Partial delivery" : "02 / One beyond allowance");
-  text("prompt",step===1 ? "If 32 arrived and only 32 are billed, do you pay for those now?" :
-    `${x.received} arrived. The bill says 96. Would you pay it?`);
-  text("money", `${x.billed} × $25 = ${usd(x.billed*25)} · ${step===1 ? "$1,600 remains unbilled." : usd((96-x.received)*25)+" lacks receipts."}`);
-  text("explain",step===1 ? "Pay the entire 32-carton invoice. A 96-carton invoice would need correction to 32 before paying $800 under strict matching." :
-    `Both rules paid for 32. This bill exceeds net receipts plus your ${t}-unit allowance by one. Only the order check passes.`);
-  text("candidates",step===1 ?
-    `3 possibilities · Wait for all 96, check order +${t}, or also check net receipts +${t}.` :
-    `2 remain · Full delivery ruled out. Order +${t} permits ${96+t}. Net receipts +${t} permit 95.`);
-  function stop(reason,unresolved=false) {
-    if(!unresolved)showSpace([...answers,{...x,decision:'hold'}]);
-    text("candidates",unresolved ? `Unresolved · ${step===1?3:2} possibilities at +${t}. Ask a person.` :
-      `0 supported rules at +${t}. A full-delivery requirement remains possible.`);
+  redrawMatrix();
+}
+function refresh(allowDraft=false,probe=null) {
+  invalidate();
+  const status=Lesson.decision(rows, allowance());
+  const {options,selected,contradiction,duplicate,ready}=status;
+  historyView(status);
+  const actions=el("actions");actions.replaceChildren();
+  const action=(...args)=>actions.append(uiButton(...args));
+  el("manipulate").hidden=false;
+  el("pallet").setAttribute("tabindex","0");
+  el("pallet").setAttribute("role","slider");
+  updateQuestion();
+  if(!el("tolerance").checkValidity()) {
+    text("phase","Allowance invalid");text("prompt","Enter 0–20 whole units.");
+    text("money","");text("explain","");text("candidates","Export paused.");return;
+  }
+  if(paused || ((contradiction.length||duplicate>=0) && editing<0)) {
     text("phase","Manual review");
-    text("explain",reason+" No rule exported.");
-    el("actions").replaceChildren();
-    action("Try again",()=>teach(step),true);
+    text("prompt",paused?"What else matters?":contradiction.length?"These answers don’t fit.":"Same line twice.");
+    text("candidates",paused?"Unresolved evidence. No rule exported.":el("conflict").textContent);
+    text("explain",paused?"Ask a reviewer before continuing.":rows.length===1?
+      "A full-delivery requirement is outside these rules.": "Revise your answer or remove a conflicting line.");
+    action("Try again",()=>{
+      if(paused) {paused=false;refresh();}
+      else removeRow(rows.length-1);
+      el("actions").firstElementChild?.focus();
+    },true);
+    return;
   }
-  function select(policy) {
-    rule = Workflow.create(el("tenant").value,policy,t,[
-      {...partial,decision:"clear"}, {...short,decision:policy==="two_way"?"clear":"hold"}
-    ]);
-    showSpace(rule.examples);
-    el("actions").replaceChildren();
-    action("Revise answer",()=>teach(2));
-    text("phase","03 / Test the lesson");
-    const statement = policy==="two_way" ? "Check the order only. Known short receipts can pass." :
-      "Check the order and net receipts. Returns reduce the receipt limit.";
-    text("prompt",policy==="two_way"?"Order only":"Order and net receipts");
-    text("money",statement);
-    text("candidates",`1 of 2 supported rules at +${t} · ${policy==="two_way"?
-      "The receipt gate would have held the second bill." : "The order alone would have cleared the second bill."} The allowance is your input.`);
-    text("explain","Change a line below to see the decision and exposure.");
-    text("rule",el("space").textContent+" "+statement+" Add "+t+" units to each limit. Unknown counts always hold.");
+  if(ready && allowDraft && editing<0) {
+    const {policy,tolerance}=selected[0];
+    rule=Workflow.create(el("tenant").value,policy,tolerance,rows);
+    const net=policy==="three_way";
+    text("phase","Ready / "+rows.length+" examples");
+    text("prompt",net?"Order and net receipts":"Order only");
+    text("money",net?"Returns lower the receipt limit.":"Known short receipts can pass.");
+    text("candidates",`1 of 2 supported rules at +${tolerance}. ${options.length===1?"All other allowances ruled out.":options.length+" combinations still fit across all allowances."}`);
+    text("explain","Test an invoice below. Add more evidence to challenge your decision.");
+    text("rule",`${net?"Check both order and net receipts":"Check order only"}. Add ${tolerance} units to each limit. Unknown quantities hold.`);
     text("json",JSON.stringify(rule,null,2));
+    action("Test & export",()=>{
+      el("probe").scrollIntoView({block:"start"});
+      el("cases").firstElementChild.focus({preventScroll:true});
+    },true);
+    action("Revise answer",()=>{el("history").lastElementChild.querySelector("button").click();});
+    if(rows.length<12) action("Teach another",()=>newExample());
     el("probe").hidden=false;
-    if(replay) load(replay.x,replay.price);
-    else load(short);
-    el("probe").scrollIntoView({block:"start"});
+    if(probe) load(probe.x,probe.price);
+    else load(draft);
+    return;
   }
-  action("Pay now",()=>step===1?teach(2):select("two_way"),true);
-  action("Hold",()=>step===1?stop("Both rules would pay. Requiring all 96 needs another policy."):select("three_way"));
-  action("It depends",()=>stop("Record the missing condition with a reviewer.",true));
-  if(replay) select(replay.policy);
+  const t=allowance();
+  text("candidates",editing>=0 ? "Editing #"+(editing+1)+". Choose Pay or Hold to replace it." :
+    !rows.length ? (pristine()?"Would you wait for all 96? Both supported checks would pay this partial delivery.":"Compare the order alone with a rule that also checks net receipts.") :
+    selected.length ? `${selected.length} remain at +${t}. ${options.length} fit across all allowances.` :
+    `None fit +${t}. Try +${options[0]?.tolerance} or revise your evidence.`);
+  if(rows.length<12 || editing>=0) {
+    action("Pay now",()=>choose("clear"),true);
+    action("Hold",()=>choose("hold"));
+    action("It depends",()=>{paused=true;refresh();});
+  } else text("explain","At the 12-line limit. Remove a line or choose a compatible allowance.");
+  if(editing>=0) action("Cancel",()=>{editing=-1;paused=false;refresh(true);});
+  if(ready && editing<0) action("Use saved answers",()=>refresh(true));
+  if(!selected.length && options.length) action("Try +"+options[0].tolerance,()=>{
+    el("tolerance").value=options[0].tolerance;refresh(true);
+  });
+}
+function newExample() {
+  draft=Lesson.challenge(rows,allowance()) || box(96,96);
+  editing=-1;paused=false;notice="";refresh();
+  stage.scrollIntoView({block:"start"});
+  el("arrived").focus({preventScroll:true});
+}
+function probeLine(){
+  return box(el("unknown").checked?null:el("received").valueAsNumber,
+    el("billed").valueAsNumber,el("returned").valueAsNumber);
 }
 function load(x,price=25) {
   for(const k of ["received","billed","returned"]) el(k).value=x[k]??0;
@@ -120,17 +268,24 @@ function load(x,price=25) {
   evaluate();
 }
 function evaluate() {
-  for(const id of ["correct","share","flip","linkBox"]) el(id).hidden=true;
+  for(const id of ["correct","share","flip","linkBox","lessonBox"]) el(id).hidden=true;
   text("correction","");
   const unknown=el("unknown").checked;
   el("received").disabled=unknown;
   const x=box(unknown?null:el("received").valueAsNumber,el("billed").valueAsNumber,el("returned").valueAsNumber);
   const price=el("price").valueAsNumber;
   if(!Workflow.valid(x)||!Number.isFinite(price)||document.querySelector(".inputs :invalid")) {
+    redrawMatrix();
     text("result","Manual review · Enter valid amounts. Returns cannot exceed known receipts.");
     return;
   }
-  pallet(x);
+  if(x.received!==null && x.billed<=117) syncControls(x);
+  else {
+    pallet(x);redrawMatrix();
+  }
+  el("manipulate").hidden=x.received===null || x.billed>117;
+  el("pallet").setAttribute("tabindex",el("manipulate").hidden?"-1":"0");
+  el("pallet").setAttribute("role",el("manipulate").hidden?"img":"slider");
   const rows = x.received===null ? null : x.received-x.returned;
   const amount=usd(price*x.billed);
   const exposure=rows===null ? "Receipt exposure unknown." : usd(price*Math.max(0,x.billed-rows))+" above net receipts.";
@@ -140,7 +295,7 @@ function evaluate() {
     +" Bill "+amount+". "+exposure);
   el("share").hidden=false;
   el("share").onclick=()=>{
-    const data=[rule.tenant,rule.policy,rule.tolerance,x.received,x.billed,x.returned,price];
+    const data=lessonState({x,price});
     el("link").value=location.href.split("#")[0]+"#lesson="+encodeURIComponent(JSON.stringify(data));
     el("linkBox").hidden=false;el("link").select();
   };
@@ -177,19 +332,93 @@ el("save").onclick=()=>{
   a.href=URL.createObjectURL(new Blob([JSON.stringify(Workflow.parse(JSON.stringify(rule)),null,2)],{type:"application/json"}));
   a.download="workflow.v2.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
-el("tenant").onchange=el("tolerance").oninput=el("reset").onclick=()=>teach();
+function manipulate() {
+  el("lessonBox").hidden=true;
+  const arrived=+el("arrived").value;
+  const x=box(arrived,+el("bill").value,Math.min(arrived,+el("returns").value));
+  if(rule) return load(x,el("price").valueAsNumber);
+  draft=x;notice="";
+  if(paused) {paused=false;refresh();return;}
+  if((Lesson.conflict(rows).length || Lesson.decision(rows,allowance()).duplicate>=0) && editing<0) {
+    paused=false;
+    if(rows.length && editing<0) editing=rows.length-1;
+    refresh();
+  } else if(el("tolerance").checkValidity()) updateQuestion();
+}
+controls.forEach(id=>el(id).oninput=manipulate);
+function changeReceipt(value) {
+  if(el("manipulate").hidden) return;
+  el("arrived").value=value;manipulate();
+}
+const palletSvg=el("pallet");
+palletSvg.onkeydown=e=>{
+  const n=+el("arrived").value;
+  const k={ArrowUp:n+1,ArrowRight:n+1,ArrowDown:n-1,ArrowLeft:n-1,Home:0,End:96,PageUp:n+16,PageDown:n-16};
+  if(Object.hasOwn(k,e.key)) {e.preventDefault();changeReceipt(k[e.key]);}
+};
+let drag=null;
+palletSvg.onpointerdown=e=>{
+  if(e.button!==0||el("manipulate").hidden) return;
+  palletSvg.setPointerCapture(e.pointerId);
+  drag={id:e.pointerId,y:e.clientY,n:+el("arrived").value,height:palletSvg.clientHeight};
+};
+palletSvg.onpointermove=e=>{
+  if(e.pointerId!==drag?.id) return;
+  changeReceipt(drag.n+Math.round((drag.y-e.clientY)*96/drag.height));
+};
+palletSvg.onlostpointercapture=()=>{drag=null;};
+el("undo").onclick=()=>removeRow(rows.length-1);
+el("challenge").onclick=newExample;
+function reset() {
+  rows=[];draft=box(32,32);editing=-1;paused=false;notice="";refresh();
+}
+el("tenant").onchange=reset;
+el("reset").onclick=()=>{el("tolerance").value=0;reset();};
+el("tolerance").oninput=()=>{
+  if(rows.length===1 && editing<0 && el("tolerance").checkValidity()) {
+    draft=Lesson.challenge(rows,allowance())||draft;
+  }
+  refresh(true);
+};
+function lessonState(probe) {
+  return {tenant:el("tenant").value,t:allowance(),rows,draft,editing,paused,probe};
+}
+el("shareLesson").onclick=()=>{
+  const probe=rule?{x:probeLine(),price:el("price").valueAsNumber}:null;
+  if(!el("tolerance").checkValidity() || (probe && (!Workflow.valid(probe.x)||!probe.price||document.querySelector(".inputs :invalid")))) {
+    text("conflict","Resolve invalid inputs before sharing.");return;
+  }
+  el("lessonLink").value=location.href.split("#")[0]+"#lesson="+encodeURIComponent(JSON.stringify(lessonState(probe)));
+  el("lessonBox").hidden=false;el("lessonLink").select();
+};
 function restore() {
-  if(!location.hash) return teach();
+  if(!location.hash) return reset();
   try {
-    if(!location.hash.startsWith("#lesson=")||location.hash.length>300) throw Error();
-    const [tenant,policy,t,r,b,k,price]=JSON.parse(decodeURIComponent(location.hash.slice(8)));
-    const x=box(r,b,k);
-    if(!["north","south"].includes(tenant)||!["two_way","three_way"].includes(policy)
-      ||!Number.isInteger(t)||t<0||t>20||!Workflow.valid(x)||r>96||k===null||k>96
-      ||!Number.isFinite(price)||price<.01||price>100000||+price.toFixed(2)!==price) throw Error();
+    if(!location.hash.startsWith("#lesson=")||location.hash.length>5000) throw Error();
+    let state=JSON.parse(decodeURIComponent(location.hash.slice(8)));
+    if(Array.isArray(state)) {
+      const [tenant,policy,t,r,b,k,price]=state;
+      if(!["two_way","three_way"].includes(policy)) throw Error();
+      const short=box(95-t,96);
+      state={tenant,t,draft:short,editing:-1,paused:false,rows:[
+        {...box(32,32),decision:"clear"},{...short,decision:policy==="two_way"?"clear":"hold"}
+      ],probe:{x:box(r,b,k),price}};
+    }
+    const {tenant,t,probe}=state;
+    const saved=Lesson.evidence(state.rows);
+    if(!["north","south"].includes(tenant) || !Number.isInteger(t)||t<0||t>20
+      || !Lesson.valid(state.draft) || !Number.isInteger(state.editing)||state.editing< -1
+      || state.editing>=saved.length || typeof state.paused!=="boolean") throw Error();
+    if(probe) {
+      const {x,price}=probe;
+      if(!Workflow.valid(x)||x.ordered!==96||x.received>96||x.returned===null||x.returned>96
+        ||!Number.isFinite(price)||price<.01||price>100000||+price.toFixed(2)!==price) throw Error();
+    }
+    rows=saved;draft=box(state.draft.received,state.draft.billed,state.draft.returned);
+    editing=state.editing;paused=state.paused;notice="";
     el("tenant").value=tenant;el("tolerance").value=t;
-    teach(2,{policy,x,price});
-  } catch {teach();text("explain","Invalid lesson link. Start a new one.");}
+    refresh(!!probe,probe);
+  } catch {reset();text("explain","Invalid lesson link. Start a new one.");}
 }
 window.addEventListener("hashchange",restore);
 restore();

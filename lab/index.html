@@ -3,25 +3,52 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Imprint · The receiving dock</title>
 <link rel="stylesheet" href="dock.css">
-<script defer src="workflow.js"></script><script defer src="infer.js"></script><script defer src="dock.js"></script>
+<script defer src="workflow.js"></script><script defer src="infer.js"></script><script defer src="lesson.js"></script><script defer src="dock.js"></script>
 </head><body>
 <header><strong>▰ Imprint</strong><nav><a href="https://radalzubi.github.io/radalzubi/">All labs</a><a href="https://rad-alzubi.snugcactus.chatgpt.site/imprint/">Original studio</a> <a href="https://github.com/radalzubi/imprint/tree/main/lab">Code</a> <a href="https://github.com/radalzubi/imprint/blob/main/test_lab.py">Tests</a></nav></header>
 <main>
 <h1>Teach software when to pay a supplier's bill.</h1>
 <p class="note">Synthetic invoices · Only the quantity check is automated. No money moves.</p>
 <section class="stage" aria-label="Teaching lesson">
-<div class="visual"><div class="label">PO 0196 &nbsp; / &nbsp; 96 cartons ordered</div>
-<svg id="pallet" viewBox="0 0 520 410" role="img" aria-label="Cartons on a wooden pallet"></svg>
-<div class="counts" id="counts"></div></div>
+<div class="visual">
+<div class="label">PO 0196 &nbsp; / &nbsp; 96 cartons ordered</div>
+<div class="cargo">
+<svg id="pallet" viewBox="0 0 520 410" role="slider" tabindex="0" aria-label="Cartons received" aria-valuemin="0" aria-valuemax="96" aria-valuenow="32"></svg>
+<div class="stamp"><b id="billTotal">$800</b> <span id="billUnits">32 × $25</span></div>
+</div>
+<div class="counts" id="counts"></div>
+<div id="manipulate">
+<label>Arrived <input id="arrived" type="range" min="0" max="96" value="32"><output for="arrived">32</output></label>
+<label>Returns <input id="returns" type="range" min="0" max="32" value="0"><output for="returns">0</output></label>
+<label>Billed <input id="bill" type="range" min="1" max="117" value="32"><output for="bill">32</output></label>
+</div>
+<div class="palletHelp">Drag the pallet vertically or adjust the sliders.</div>
+</div>
 <article><div class="label" id="phase"></div>
 <div aria-live="polite"><h2 id="prompt"></h2><p id="money"></p></div>
 <div id="actions"></div><p id="explain"></p>
 <div id="candidates" role="status"></div>
-<details><summary>Which allowances still fit?</summary><p id="space"></p><a href="https://github.com/radalzubi/imprint/blob/main/lab/infer.js">Inspect candidate search</a></details>
+<div id="possibilities">
+<div class="matrixTitle"><strong id="survive">42 still fit</strong><span>Allowance &nbsp; +0 to +20</span></div>
+<div id="matrix" role="img" aria-label="Feasible allowances"></div>
+<div class="legend"><span>✓ Pay</span><span>– Hold</span><span>× Ruled out</span></div>
+<p id="forecast"></p>
+</div>
 <div class="settings"><label>Customer <select id="tenant"><option value="north">North</option><option value="south">South</option></select></label>
-<label>Allowance <input type="number" min="0" max="20" value="0" id="tolerance"> units</label>
+<label>Allowance <input type="number" min="0" max="20" value="0" id="tolerance" required> units</label>
 <button id="reset">Restart</button></div>
 </article>
+</section>
+<section id="evidence">
+<div class="ledgerHead"><h2>Shipment evidence</h2>
+<button id="challenge">Find a split</button>
+<button id="undo">Undo</button><button id="shareLesson">Share lesson</button></div>
+<p id="space"></p><p id="conflict" role="status"></p>
+<div id="history"></div>
+<p id="why"></p>
+<a href="https://github.com/radalzubi/imprint/blob/main/lab/infer.js">Candidate search</a> ·
+<a href="https://github.com/radalzubi/imprint/blob/main/lab/lesson.js">Conflict and split logic</a>
+<label id="lessonBox" hidden>Replay URL · approval excluded <input id="lessonLink" type="text" readonly></label>
 </section>
 <section id="probe" hidden><h2>Try to break your rule</h2>
 <p id="rule"></p><div id="cases"></div>
@@ -39,10 +66,11 @@
 <label id="linkBox" hidden>Replay URL · approval excluded <input id="link" type="text" readonly></label>
 <p><a href="https://github.com/radalzubi/imprint/blob/main/test_studio.py#L197-L214">Boundary tests</a> · <a href="https://github.com/radalzubi/imprint/blob/main/contract.py#L59-L81">Decision engine</a> · <a href="https://github.com/radalzubi/imprint/blob/main/workflow.sample.json#L10-L11">Example file</a></p>
 <details><summary>Inspect the validated workflow.v2</summary><pre id="json"></pre></details>
-<p>Approval covers one line with identical units and a matched price. Trial checks this rule against independent fictional cases. Changing customer or allowance starts a new lesson.</p>
+<p>Approval covers one line with identical units and a matched price. Trial checks this rule against independent fictional cases. Changing the customer starts a new lesson. Changing the allowance recomputes the remaining policies and revokes approval.</p>
 <button id="approve" class="primary">Approve for sandbox testing</button>
 <div id="exports" hidden><button id="save">Export workflow.v2</button> <a class="primary" id="send" href="https://radalzubi.github.io/radalzubi/trial/index.html">Replay in Trial →</a></div>
 </section>
-<details><summary>How the lesson works</summary><p>Paying for 32 of 96 rules out a full-delivery requirement. Two supported rules still fit. The next bill sits exactly one carton beyond the receipt allowance. Holding it chooses net receipts. Paying it chooses the order alone. Both rules hold unknown counts and bills above the order allowance. A mismatched price requires human review outside this quantity contract.</p>
+<details><summary>How the lesson works</summary><p>Paying for 32 of 96 rules out a full-delivery requirement. Two supported rules still fit. In the starting example, the next bill sits exactly one carton beyond the receipt allowance. Holding it chooses net receipts. Paying it chooses the order alone. Both rules hold unknown counts and bills above the order allowance. A mismatched price requires human review outside this quantity contract.</p>
+<p>Each colored mark is one surviving combination of a policy and an allowance. The outlined column shows the allowance you chose. Move a slider to see which marks would pay or hold. Your answer removes incompatible combinations. Select Find a split to test a line that divides the remaining possibilities. Removing an answer can restore candidates. In a conflict the highlighted rows identify a set of answers that cannot all be true under these policies.</p>
 <p><a href="https://github.com/radalzubi/imprint/blob/main/LAB.md">Reproduce the checks</a> · <a href="https://github.com/radalzubi/imprint/blob/main/synthesis.py">Original minimal-question search</a></p></details>
 </main></body></html>
