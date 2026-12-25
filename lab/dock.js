@@ -4,6 +4,9 @@ const usd = n => n.toLocaleString("en-US",{style:"currency",currency:"USD"});
 const box = (received,billed,returned=0) => ({ordered:96,billed,received,returned});
 const text = (id,s) => { el(id).textContent = s; };
 let rule;
+// A packaged sibling stays local, including offline copies.
+const trialUrl=/\/imprint\/(index\.html)?$/.test(location.pathname) ?
+  "../trial/index.html" : el("send").getAttribute("href");
 
 function pallet(x) {
   const net = x.received === null ? 0 : x.received - x.returned;
@@ -157,7 +160,7 @@ document.querySelector(".inputs").oninput=evaluate;
 el("approve").onclick=()=>{
   const raw=JSON.stringify(rule);
   Workflow.parse(raw);
-  el("send").href="../trial/index.html#workflow="+encodeURIComponent(raw);
+  el("send").href=trialUrl+"#workflow="+encodeURIComponent(raw);
   el("approve").hidden=true;el("exports").hidden=false;el("save").focus();
 };
 el("save").onclick=()=>{
