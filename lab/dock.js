@@ -8,6 +8,18 @@ let rule;
 const trialUrl=/\/imprint\/(index\.html)?$/.test(location.pathname) ?
   "../trial/index.html" : el("send").getAttribute("href");
 
+el("nextLab").href=trialUrl;
+const sourceRoot="https://github.com/radalzubi/imprint/blob/e859ef95f8fe0141e17279e6cc69cf6bf0308762/";
+const browserChecks="https://github.com/radalzubi/trial/blob/b90f8fb0dc36d8b1ca718213b2f7e08e8da55b5a/lab_check.py#";
+function showLogic(status) {
+  const rejected=status.retryIndex>=0;
+  const picked=status.ready;
+  el("logic").href=sourceRoot+(rejected?"lab/lesson.js#L17-L35":picked?"lab/lesson.js#L27-L35":"lab/infer.js#L2-L11");
+  text("logic",rejected?"Why the lesson stopped":picked?"What allows export":"Candidate search");
+  el("logicTest").href=sourceRoot+(rejected?"test_reference.py#L80-L103":picked?"test_lab.py#L61-L90":"test_reference.py#L56-L91");
+  text("logicTest",rejected?"Conflict tests":picked?"Teaching tests":"Reference checks");
+}
+
 function pallet(x) {
   const net = x.received === null ? 0 : x.received - x.returned;
   const svg = el("pallet");
@@ -191,6 +203,7 @@ function refresh(allowDraft=false,probe=null) {
   const status=Lesson.decision(rows, allowance());
   const {options,selected,contradiction,duplicate,ready}=status;
   historyView(status);
+  showLogic(status);
   const actions=el("actions");actions.replaceChildren();
   const action=(...args)=>actions.append(uiButton(...args));
   el("manipulate").hidden=false;
@@ -234,6 +247,8 @@ function refresh(allowDraft=false,probe=null) {
     },true);
     action("Revise answer",()=>{el("history").lastElementChild.querySelector("button").click();});
     if(rows.length<12) action("Teach another",()=>newExample());
+    probeIndex=-1;
+    text("nextProbe","Next · "+probes[0][0]);
     el("probe").hidden=false;
     if(probe) load(probe.x,probe.price);
     else load(draft);
@@ -278,7 +293,17 @@ function evaluate() {
   el("received").disabled=unknown;
   const x=box(unknown?null:el("received").valueAsNumber,el("billed").valueAsNumber,el("returned").valueAsNumber);
   const price=el("price").valueAsNumber;
-  if(!Workflow.valid(x)||!Number.isFinite(price)||document.querySelector(".inputs :invalid")) {
+  const invalid=!Workflow.valid(x)||!Number.isFinite(price)||document.querySelector(".inputs :invalid");
+  const review=invalid||price!==25;
+  el("decisionCode").href=sourceRoot+(review?"lab/dock.js#L274-L299":"lab/workflow.js#L10-L20");
+  text("decisionCode",review?"Review conditions":"Decision engine");
+  const over=x.received!==null && x.billed>x.received-x.returned;
+  el("decisionTest").href=invalid?sourceRoot+"test_lab.py#L12-L44":
+    review?browserChecks+"L134-L135":unknown?browserChecks+"L132-L133":
+    x.returned?browserChecks+"L129-L131":over?browserChecks+"L136-L143":sourceRoot+"test_lab.py#L46-L59";
+  text("decisionTest",invalid?"Invalid data tests":review?"Price test":unknown?"Missing receipt test":
+    x.returned?"Return test":over?"Correction test":"Allowance tests");
+  if(invalid) {
     redrawMatrix();
     text("result","Manual review · Enter valid amounts. Returns cannot exceed known receipts.");
     return;
@@ -317,13 +342,19 @@ function evaluate() {
     el("correct").onclick=()=>load({...x,billed:net});
   }
 }
-for(const [label,get] of Object.entries({
+const probes=Object.entries({
   "Full pallet":()=>[box(96,96)], "Partial":()=>[box(32,32)], "96 billed, 32 here":()=>[box(32,96)], "Return":()=>[box(96,96,1)],
   "Missing":()=>[box(null,96)], "Price changed":()=>[box(96,96),26],
   "At limit":()=>[box(96,96+rule.tolerance)], "One above":()=>[box(96,97+rule.tolerance)]
-})) {
-  const b=document.createElement("button");b.textContent=label;b.onclick=()=>load(...get());el("cases").append(b);
+});
+let probeIndex=-1;
+function pickProbe(i) {
+  probeIndex=i;
+  load(...probes[i][1]());
+  text("nextProbe","Next · "+probes[(i+1)%probes.length][0]);
 }
+probes.forEach(([label],i)=>el("cases").append(uiButton(label,()=>pickProbe(i))));
+el("nextProbe").onclick=()=>pickProbe((probeIndex+1)%probes.length);
 document.querySelector(".inputs").oninput=evaluate;
 el("approve").onclick=()=>{
   const raw=JSON.stringify(rule);

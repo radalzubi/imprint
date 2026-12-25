@@ -28,7 +28,7 @@ Node 20+ enables the additional browser contract test. It compares 20 valid and 
 
 ## Boundaries and replays
 
-The candidate display separates a possible full-order requirement from the two exportable checks. The user sets an allowance explicitly. The questions narrow policies at that allowance and cannot identify the allowance from two answers. Try **96 billed, 32 here**, then **Request a corrected bill**. The new invoice covers 32 units. The sandbox cannot partially settle an outstanding 96-unit bill. The flip button changes only billed units to the nearest opposite decision at the fixed allowance.
+The candidate display separates a possible full-order requirement from the two exportable checks. The user sets an allowance explicitly. The decision at the chosen allowance can be unique while several other allowances still fit. For example, holding at +0 after 95 arrived isolates net receipts with zero allowance. Holding at +4 after 91 arrived leaves five allowances. Try **96 billed, 32 here**, then **Request a corrected bill**. The new invoice covers 32 units. The sandbox cannot partially settle an outstanding 96-unit bill. The flip button changes only billed units to the nearest opposite decision at the fixed allowance.
 
 **Share this example** selects a URL with the customer, taught policy, allowance and probe. Opening it rebuilds the lesson and requires approval again. The link never sends a message.
 
@@ -49,3 +49,9 @@ The [tests](test_lab.py) recover every target from a partial delivery in at most
 ## Two individually valid invoices
 
 The probe compares INV-A and INV-B against the same 32 delivered cartons. Each 32-carton bill costs $800. Any exported policy accepts each line independently. The contract carries no prior invoices. The separate Trial race serializes the reservations and waits for a second delivery before releasing the other 32. The usual approved workflow handoff continues to send exactly the validated workflow.v2 to Trial’s holdout.
+
+## Independent evidence checks
+
+Run `python3 -B -S -m unittest test_reference -v` with Node 20+ installed. The [interval check](test_reference.py) intersects a lower bound from each clear with an upper bound from each hold. It compares the surviving sets, duplicate handling, eligibility for export and minimal conflict witnesses across 600 generated lessons using seed 960032. On 16 splittable examples it also compares the proposed question with every combination of 97 net receipts and 117 positive bills. The starting 32-of-96 walkthrough deliberately uses a one-carton witness.
+
+**Try again** removes the conflicting or duplicate answer identified by the check. A later unrelated answer survives. Use **Next** under a probe to cycle the test cases without retraining. Source and test links use pinned revisions. They require a connection, while all decision logic remains local.

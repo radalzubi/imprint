@@ -2,9 +2,15 @@
 
 **[Run Imprint →](https://radalzubi.github.io/radalzubi/imprint/index.html)** · [All six experiments](https://radalzubi.github.io/radalzubi/)
 
-Only 32 of 96 cartons arrived. Teach a rule for a corrected bill for 32, then send it to Trial.
+Only 32 of 96 cartons arrived. Pay for 32, then decide whether to accept a bill that exceeds net receipts. Drag the pallet or revise a previous answer. Watch the 42 policy and allowance combinations narrow, inspect the first conflict and send an approved workflow.v2 to [Trial](https://radalzubi.github.io/radalzubi/trial/index.html).
+
+[Run locally and reproduce](LAB.md) · [Candidate search](lab/lesson.js) · [Independent interval checks](test_reference.py)
+
+The [receiving dock](lab/index.html) runs from bundled assets. Its rule evaluates one matched-price line. If two different bills each claim the same delivered cartons, the receiving dock shows the exposure. Trial runs the separate reservation ledger. Keep real bills out of replay links and downloads.
 
 [![Verify](https://github.com/radalzubi/imprint/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/radalzubi/imprint/actions/workflows/check.yml)
+
+## Original studio and local portal
 
 **[Open the original Imprint demo](https://rad-alzubi.snugcactus.chatgpt.site/imprint/)**
 
