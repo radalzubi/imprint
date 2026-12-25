@@ -449,7 +449,13 @@ el("shareLesson").onclick=()=>{
   el("lessonLink").value=location.href.split("#")[0]+"#lesson="+encodeURIComponent(JSON.stringify(lessonState(probe)));
   el("lessonBox").hidden=false;el("lessonLink").select();
 };
+el("experiment").hidden=false;
 function restore() {
+  if(location.hash) {
+    el("experiment").open=true;
+    el("experiment").scrollIntoView();
+    if(location.hash==="#experiment") return reset();
+  }
   if(!location.hash) return reset();
   try {
     if(!location.hash.startsWith("#lesson=")||location.hash.length>5000) throw Error();

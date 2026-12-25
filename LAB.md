@@ -1,5 +1,7 @@
 # Receiving dock
 
+Open **Try different answers** below the proof or append `#experiment` to the page URL. The proof compares unknown and zero allowances in [a direct test](test_editorial.py).
+
 Open `lab/index.html` directly with a modern browser. All scripts, styles and geometry are local. For direct handoff, place the contents of Trial's `lab/` in a sibling folder named `trial/` and this lab in `imprint/`. For example, from this repository with Trial checked out next door, run the following in a fresh shell.
 
 ```sh

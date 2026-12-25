@@ -2,9 +2,9 @@
 
 **[Run Imprint](https://radalzubi.github.io/radalzubi/imprint/index.html)** · [All six experiments](https://radalzubi.github.io/radalzubi/)
 
-You ordered 96 cartons. The supplier delivered 32 and billed $800 for those 32. Would you pay now or wait for the rest?
+A supplier delivers 32 of 96 cartons and bills $800 for those 32. All 42 rules allow payment. [Three sample decisions](test_editorial.py) show how to narrow the possibilities to one when the allowance is unknown.
 
-Choose **Pay now** or **Hold** in the [receiving dock](lab/index.html). Watch which rules fit your answers. With no extra cartons allowed, 95 delivered and 96 billed puts $25 in dispute. Try a return, change the allowance or check the first bill your rule gets wrong.
+Open [the receiving dock](https://radalzubi.github.io/radalzubi/imprint/index.html#experiment) and choose **Pay now** or **Hold**. Watch which rules fit your answers. With no extra cartons allowed, 95 delivered and 96 billed puts $25 in dispute. Try a return, change the allowance or check the first bill your rule gets wrong.
 
 Send the rule to [Trial](https://radalzubi.github.io/radalzubi/trial/index.html) to compare how it treats other invoices. Imprint checks one line at a time. Trial’s separate two-invoice test shows why a shared delivery needs its own balance. Use fictional records only.
 

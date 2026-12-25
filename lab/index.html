@@ -1,14 +1,34 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="paper.css">
 <title>Imprint · The receiving dock</title>
 <link rel="stylesheet" href="dock.css">
 <script defer src="workflow.js"></script><script defer src="specificity.js"></script><script defer src="infer.js"></script><script defer src="lesson.js"></script><script defer src="sweep.js"></script><script defer src="dock.js"></script>
+<link rel="stylesheet" href="study.css">
 </head><body>
-<header><strong>▰ Imprint</strong><nav><a href="https://radalzubi.github.io/radalzubi/">All labs</a><a href="https://rad-alzubi.snugcactus.chatgpt.site/imprint/">Original studio</a> <a href="https://github.com/radalzubi/imprint/tree/main/lab">Code</a> <a href="https://github.com/radalzubi/imprint/blob/main/test_lab.py">Tests</a></nav></header>
+<header class="byline"><a href="https://radalzubi.github.io/radalzubi/">Rad AlZubi</a><span>Engineering / 03</span></header>
 <main>
-<h1>When can you pay for a partial shipment?</h1>
-<p class="note">Teach software when to pay a supplier’s bill using sample invoices.</p>
+<h1>Imprint</h1>
+<p class="lead">Which partial shipments can the buyer pay for?</p>
+<p>Paying a supplier for 32 cartons when 32 arrive looks straightforward. But that decision alone tells software nothing about what to do if the next bill exceeds the delivery.</p>
+<p>Imprint keeps every rule consistent with the buyer’s answers. One check caps the bill at the order. The other also caps it at cartons kept after returns. Each allows 0 to 20 extra cartons above its limits, giving 42 possible rules.</p>
+<div class="finding">
+<figure class="proof">
+<figcaption>Sample invoices · 96 cartons ordered at $25 each · no returns</figcaption>
+<table>
+<thead><tr><th scope="col">Arrived</th><th scope="col">Billed</th><th scope="col">Answer</th><th scope="col">Rules left</th></tr></thead>
+<tbody>
+<tr><td>32</td><td>32</td><td>Pay</td><td><b>42</b><i style="--count:42"></i></td></tr>
+<tr><td>95</td><td>96</td><td>Pay</td><td><b>41</b><i style="--count:41"></i></td></tr>
+<tr><td>96</td><td>97</td><td>Hold</td><td><b>1</b><i style="--count:1"></i></td></tr>
+</tbody></table>
+</figure><div>
+<p>Every rule accepts the first $800 bill. Paying for one missing carton on the second bill excludes only the delivery check with zero allowance. Holding the third bill rules out every allowance of one or more.</p>
+<p><strong>Only the order check with zero allowance remains.</strong> It can approve a bill before goods arrive. If the allowance was already fixed at zero, the second answer alone distinguishes the two checks.</p>
+</div></div>
+<nav aria-label="Worked example"><a href="https://github.com/radalzubi/imprint/blob/d675525b38ca1496f77bbfec506884ea9f911039/lab/infer.js#L2-L11">Filter the rules</a><a href="https://github.com/radalzubi/imprint/blob/06065362813c1e3d6e3676af0abeab1541bbbd0c/test_editorial.py#L6-L20">Verify the three answers</a></nav>
+<details id="experiment" hidden><summary>Try different answers and test the resulting rule</summary>
 <section class="stage" aria-label="Teaching lesson">
 <div class="visual">
 <div class="label">96 cartons ordered at $25 each</div>
@@ -91,8 +111,9 @@
 <details id="competition"><summary>Can two bills claim one delivery?</summary>
 <p id="pair"></p>
 <a id="raceLink" href="https://radalzubi.github.io/radalzubi/trial/index.html#reserveLedger">Run the two bills in Trial</a></details>
-<details><summary>How the lesson works</summary><p>One rule compares the bill with the order. The other also checks how many cartons you kept after returns. Each allows 0 to 20 extra cartons, giving 42 possible rules. Requiring the entire shipment is outside this set.</p>
+<details><summary>How the lesson works</summary><p>One rule compares the bill with the order. The other also checks how many cartons you kept after returns. Each allows 0 to 20 extra cartons above its limits, giving 42 possible rules. Requiring the entire shipment is outside this set.</p>
 <p>After your first answer, each mark shows a rule. The outlined column uses your allowance. A crossed mark disagrees with an answer you gave. Edit or remove an answer to bring rules back. Both checks hold bills with missing counts. A price change needs a person to review it.</p>
 <p><a href="https://github.com/radalzubi/imprint/blob/main/LAB.md">Reproduce the checks</a> · <a href="https://github.com/radalzubi/imprint/blob/main/synthesis.py">Original minimal-question search</a></p></details>
-<p><a id="nextLab" href="https://radalzubi.github.io/radalzubi/trial/index.html">Next project · Trial</a></p>
+</details>
+<nav aria-label="Project resources"><a href="https://rad-alzubi.snugcactus.chatgpt.site/imprint/">Original studio</a> <a href="https://github.com/radalzubi/imprint/tree/main/lab">All source files</a> <a href="https://github.com/radalzubi/imprint/blob/main/test_lab.py">More tests</a><a id="nextLab" href="https://radalzubi.github.io/radalzubi/trial/index.html">Next project · Trial</a></nav>
 </main></body></html>
