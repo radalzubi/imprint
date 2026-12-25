@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imprint · The receiving dock</title>
+<link rel="stylesheet" href="dock.css">
+<script defer src="workflow.js"></script><script defer src="dock.js"></script>
+</head><body>
+<header><strong>▰ Imprint</strong><nav><a href="https://rad-alzubi.snugcactus.chatgpt.site/imprint/">Original studio</a> <a href="https://github.com/radalzubi/imprint/tree/main/lab">Code</a> <a href="https://github.com/radalzubi/imprint/blob/main/test_lab.py">Tests</a></nav></header>
+<main>
+<h1>Teach software when to pay a supplier's bill.</h1>
+<p class="note">Synthetic invoices · Only the quantity check is automated. No money moves.</p>
+<section class="stage" aria-label="Teaching lesson">
+<div class="visual"><div class="label">PO 0196 &nbsp; / &nbsp; 96 cartons ordered</div>
+<svg id="pallet" viewBox="0 0 520 410" role="img" aria-label="Cartons on a wooden pallet"></svg>
+<div class="counts" id="counts"></div></div>
+<article><div class="label" id="phase"></div>
+<div aria-live="polite"><h2 id="prompt"></h2><p id="money"></p></div>
+<div id="actions"></div><p id="explain"></p>
+<div class="settings"><label>Customer <select id="tenant"><option value="north">North</option><option value="south">South</option></select></label>
+<label>Allowance <input type="number" min="0" max="20" value="0" id="tolerance"> units</label>
+<button id="reset">Restart</button></div>
+</article>
+</section>
+<section id="probe" hidden><h2>Try to break your rule</h2>
+<p id="rule"></p><div id="cases"></div>
+<div class="inputs">
+<label>Received <input id="received" type="number" min="0" max="96"></label>
+<label>Returned <input id="returned" type="number" min="0" max="96"></label>
+<label>Billed <input id="billed" type="number" min="1" max="1000000"></label>
+<label>Price per carton ($) <input id="price" type="number" min=".01" step=".01" max="100000"></label>
+<label><input id="unknown" type="checkbox"> Receipt missing</label></div>
+<p id="result" role="status"></p>
+<details><summary>Inspect the validated workflow.v2</summary><pre id="json"></pre></details>
+<p>Approval covers one line with identical units and a matched price. Trial checks this rule against independent fictional cases. Changing customer or allowance starts a new lesson.</p>
+<button id="approve" class="primary">Approve for sandbox testing</button>
+<div id="exports" hidden><button id="save">Export workflow.v2</button> <a class="primary" id="send">Replay in Trial →</a></div>
+</section>
+<details><summary>How the lesson works</summary><p>Paying for 32 of 96 rules out a full-delivery requirement. Two supported rules still fit. The next bill sits exactly one carton beyond the receipt allowance. Holding it chooses net receipts. Paying it chooses the order alone. Both rules hold unknown counts and bills above the order allowance. A mismatched price requires human review outside this quantity contract.</p>
+<p><a href="https://github.com/radalzubi/imprint/blob/main/LAB.md">Reproduce the checks</a> · <a href="https://github.com/radalzubi/imprint/blob/main/synthesis.py">Original minimal-question search</a></p></details>
+</main></body></html>
