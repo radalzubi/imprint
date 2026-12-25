@@ -14,7 +14,8 @@ const browserChecks="https://github.com/radalzubi/trial/blob/b90f8fb0dc36d8b1ca7
 function showLogic(status) {
   const rejected=status.retryIndex>=0;
   const picked=status.ready;
-  el("logic").href=sourceRoot+(rejected?"lab/lesson.js#L17-L35":picked?"lab/lesson.js#L27-L35":"lab/infer.js#L2-L11");
+  const shortest="https://github.com/radalzubi/imprint/blob/777a2db7952994f8db4f854a26e1be61f7b1baad/lab/specificity.js#L19-L35";
+  el("logic").href=status.contradiction.length?shortest:sourceRoot+(rejected?"lab/lesson.js#L17-L35":picked?"lab/lesson.js#L27-L35":"lab/infer.js#L2-L11");
   text("logic",rejected?"Why the lesson stopped":picked?"What allows export":"Candidate search");
   el("logicTest").href=sourceRoot+(rejected?"test_reference.py#L80-L103":picked?"test_lab.py#L61-L90":"test_reference.py#L56-L91");
   text("logicTest",rejected?"Conflict tests":picked?"Teaching tests":"Reference checks");
@@ -152,7 +153,7 @@ function historyView(status) {
     "Each additional unit permits $25 more on this matched-price order. Your chosen allowance is an assumption." :
     "Drag the pallet or change the bill, then record a decision. Each answer will appear here.");
   text("conflict",status.contradiction.length ?
-    "No supported policy fits "+status.contradiction.map(i=>"#"+(i+1)).join(" and ")+". Edit or remove a highlighted answer." :
+    "No supported policy fits "+status.contradiction.map(i=>"#"+(i+1)).join(" and ")+". This is a shortest conflict. Edit or remove a highlighted answer." :
     status.duplicate>=0 ? "Repeated quantities at #"+(status.duplicate+1)+". Remove or revise the duplicate before export." : "");
   el("undo").disabled=!rows.length;
   el("challenge").disabled=status.options.length<2 || rows.length>=12 || !el("tolerance").checkValidity();
@@ -234,6 +235,7 @@ function refresh(allowDraft=false,probe=null) {
     const {policy,tolerance}=selected[0];
     rule=Workflow.create(el("tenant").value,policy,tolerance,rows);
     rule.revision=revision;
+    text("why",Specificity.explain(rule));
     const net=policy==="three_way";
     text("phase","Ready / "+rows.length+" examples");
     text("prompt",net?"Order and net receipts":"Order only");
@@ -250,7 +252,7 @@ function refresh(allowDraft=false,probe=null) {
       el("hunt").focus({preventScroll:true});
     },true);
     action("Revise answer",()=>{el("history").lastElementChild.querySelector("button").click();});
-    if(rows.length<12) action("Teach another",()=>newExample());
+    if(rows.length<12) action("Teach another",()=>newExample(Specificity.identify(rule).witnesses[0]));
     probeIndex=-1;
     text("nextProbe","Next · "+probes[0][0]);
     el("probe").hidden=false;
@@ -274,9 +276,13 @@ function refresh(allowDraft=false,probe=null) {
     el("tolerance").value=options[0].tolerance;refresh(true);
   });
 }
-function newExample() {
-  draft=Lesson.challenge(rows,allowance()) || box(96,96);
-  editing=-1;paused=false;notice="";refresh();
+function newExample(witness) {
+  // Propose quantities only. Only the user's next answer enters the lesson.
+  draft=witness ? box(witness.received,witness.billed,witness.returned)
+    : Lesson.challenge(rows,allowance()) || box(96,96);
+  editing=-1;paused=false;
+  notice=witness?"One of the shortest checks for your rule. Choose your own answer.":"";
+  refresh();
   stage.scrollIntoView({block:"start"});
   el("arrived").focus({preventScroll:true});
 }
@@ -407,7 +413,7 @@ palletSvg.onpointermove=e=>{
 };
 palletSvg.onlostpointercapture=()=>{drag=null;};
 el("undo").onclick=()=>removeRow(rows.length-1);
-el("challenge").onclick=newExample;
+el("challenge").onclick=()=>newExample();
 function reset() {
   // Customer changes start a fresh lesson, including its quantity allowance.
   el("tolerance").value=0;
@@ -518,7 +524,7 @@ function displaySweep(saved=null,inspect=true) {
   }
   const edits=patch.changed.map(x=>"#"+(x.index+1)+" → "+x.decision).join(", ");
   text("proposal","Proposed "+(patch.next.policy==="three_way"?"net receipts":"order only")+" +0 for "+rule.tenant+
-    ". "+(edits?"Change "+edits+". ":"Keep all answers. ")+
+    ". "+(edits?"Change "+edits+". Every listed edit is required. ":"Keep all answers. ")+
     (patch.add?"Add 96 billed on 95 received → "+patch.next.examples.at(-1).decision+". ":"")+
     "Approval resets. You can undo this revision.");
   el("repair").hidden=false;

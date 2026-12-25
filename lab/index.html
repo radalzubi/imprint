@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Imprint · The receiving dock</title>
 <link rel="stylesheet" href="dock.css">
-<script defer src="workflow.js"></script><script defer src="infer.js"></script><script defer src="lesson.js"></script><script defer src="sweep.js"></script><script defer src="dock.js"></script>
+<script defer src="workflow.js"></script><script defer src="specificity.js"></script><script defer src="infer.js"></script><script defer src="lesson.js"></script><script defer src="sweep.js"></script><script defer src="dock.js"></script>
 </head><body>
 <header><strong>▰ Imprint</strong><nav><a href="https://radalzubi.github.io/radalzubi/">All labs</a><a href="https://rad-alzubi.snugcactus.chatgpt.site/imprint/">Original studio</a> <a href="https://github.com/radalzubi/imprint/tree/main/lab">Code</a> <a href="https://github.com/radalzubi/imprint/blob/main/test_lab.py">Tests</a></nav></header>
 <main>
@@ -63,7 +63,7 @@
 <button id="repair">Revise &amp; recheck</button>
 <button id="revert" hidden>Restore my rule</button>
 <details><summary>How was this counted?</summary><p>For 96 ordered, check arrivals from 96 down to zero, returns from zero through the arrival count and bills from 1 to 117 in ascending order. Every rule clears a prefix of bills. We locate its end by binary search and count the difference between limits. One case per combination, matched $25 price, known counts only. Counts measure disagreements with the selected target, not their frequency in practice.</p>
-<a href="https://github.com/radalzubi/imprint/blob/921014019911d348c848eb3652655781c2b9d64b/lab/sweep.js">Search and revision</a> · <a href="https://github.com/radalzubi/imprint/blob/921014019911d348c848eb3652655781c2b9d64b/test_sweep.py">Independent enumeration</a></details>
+<a href="https://github.com/radalzubi/imprint/blob/777a2db7952994f8db4f854a26e1be61f7b1baad/lab/sweep.js">Search and revision</a> · <a href="https://github.com/radalzubi/imprint/blob/777a2db7952994f8db4f854a26e1be61f7b1baad/test_sweep.py">Independent enumeration</a> · <a href="https://github.com/radalzubi/imprint/blob/777a2db7952994f8db4f854a26e1be61f7b1baad/lab/specificity.js#L37-L73">Shortest check</a> · <a href="https://github.com/radalzubi/imprint/blob/777a2db7952994f8db4f854a26e1be61f7b1baad/test_specificity.py#L58-L111">Minimality tests</a></details>
 </div></section>
 <div id="cases"></div>
 <aside id="competition"><strong>What if two invoices claim the same pallet?</strong>

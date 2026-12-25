@@ -14,16 +14,7 @@ const Lesson = (() => {
       || !["hold","clear"].includes(x.decision))) throw Error("Invalid shipment evidence.");
     return rows.map(x=>({...box(x.received,x.billed,x.returned), decision:x.decision}));
   }
-  // Deletion filtering yields a subset-minimal conflict. There may be several.
-  function conflict(rows) {
-    if (policies(rows).length) return [];
-    let ids=rows.map((_,i)=>i);
-    for(const remove of [...ids].reverse()) {
-      const rest=ids.filter(i=>i!==remove);
-      if(!policies(rest.map(i=>rows[i])).length) ids=rest;
-    }
-    return ids;
-  }
+  const {conflict}=typeof module!=="undefined"?require("./specificity.js"):Specificity;
   function decision(rows, t) {
     const options=policies(rows);
     const selected=options.filter(p=>p.tolerance===t);
