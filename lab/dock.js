@@ -8,6 +8,9 @@ let rule;
 function pallet(x) {
   const net = x.received === null ? 0 : x.received - x.returned;
   const svg = el("pallet");
+  const drawing = x.received+"/"+x.returned;
+  if(svg.dataset.drawing===drawing) return;
+  svg.dataset.drawing=drawing;
   let art = '<ellipse fill="#554222" opacity=".13" cx="260" cy="311" rx="227" ry="78"/>';
   function block(cx,y,a,b,h,top,left,right,tape=false) {
     return `<g transform="translate(${cx} ${y})" stroke="#503521" stroke-linejoin="round" stroke-width="1.35">
@@ -33,7 +36,7 @@ function pallet(x) {
   text("counts",msg);
 }
 
-function teach(step=1) {
+function teach(step=1,replay=null) {
   rule = null;
   el("probe").hidden = el("exports").hidden = true;
   el("approve").hidden = false;
@@ -43,14 +46,15 @@ function teach(step=1) {
   const action = (label,fn,primary=false) => {
     const b = document.createElement("button");
     b.textContent = label;
-    b.onclick = () => { fn(); el("actions").firstElementChild?.focus({preventScroll:true}); };
+    b.onclick = () => { fn(); if(rule) el("cases").firstElementChild.focus({preventScroll:true});
+      else el("actions").firstElementChild?.focus(); };
     if(primary) b.className = "primary";
     el("actions").append(b);
   };
   if (!el("tolerance").checkValidity() || !Number.isInteger(t)) {
     text("phase","Allowance invalid");
     text("prompt","Enter 0–20 whole units.");
-    text("money",""); text("explain","");return;
+    text("money",""); text("explain",""); text("candidates","");return;
   }
   const x = step===2 ? short : partial;
   pallet(x);
@@ -58,9 +62,14 @@ function teach(step=1) {
   text("prompt",step===1 ? "If 32 arrived and only 32 are billed, do you pay for those now?" :
     `${x.received} arrived. The bill says 96. Would you pay it?`);
   text("money", `${x.billed} × $25 = ${usd(x.billed*25)} · ${step===1 ? "$1,600 remains unbilled." : usd((96-x.received)*25)+" lacks receipts."}`);
-  text("explain",step===1 ? "The supplier can deliver the other 64 cartons later." :
+  text("explain",step===1 ? "Pay the entire 32-carton invoice. A 96-carton invoice would need correction to 32 before paying $800 under strict matching." :
     `Both rules paid for 32. This bill exceeds net receipts plus your ${t}-unit allowance by one. Only the order check passes.`);
-  function stop(reason) {
+  text("candidates",step===1 ?
+    `3 possibilities · Wait for all 96, check order +${t}, or also check net receipts +${t}.` :
+    `2 remain · Full delivery ruled out. Order +${t} permits ${96+t}. Net receipts +${t} permit 95.`);
+  function stop(reason,unresolved=false) {
+    text("candidates",unresolved ? `Unresolved · ${step===1?3:2} possibilities at +${t}. Ask a person.` :
+      `0 supported rules at +${t}. A full-delivery requirement remains possible.`);
     text("phase","Manual review");
     text("explain",reason+" No rule exported.");
     el("actions").replaceChildren();
@@ -77,16 +86,20 @@ function teach(step=1) {
       "Check the order and net receipts. Returns reduce the receipt limit.";
     text("prompt",policy==="two_way"?"Order only":"Order and net receipts");
     text("money",statement);
+    text("candidates",`1 of 2 supported rules at +${t} · ${policy==="two_way"?
+      "The receipt gate would have held the second bill." : "The order alone would have cleared the second bill."} The allowance is your input.`);
     text("explain","Change a line below to see the decision and exposure.");
     text("rule",statement+" Add "+t+" units to each limit. Unknown counts always hold.");
     text("json",JSON.stringify(rule,null,2));
     el("probe").hidden=false;
-    load(short);
-    el("probe").scrollIntoView({block:"nearest"});
+    if(replay) load(replay.x,replay.price);
+    else load(short);
+    el("probe").scrollIntoView({block:"start"});
   }
   action("Pay now",()=>step===1?teach(2):select("two_way"),true);
   action("Hold",()=>step===1?stop("Both rules would pay. Requiring all 96 needs another policy."):select("three_way"));
-  action("It depends",()=>stop("Record the missing condition with a reviewer."));
+  action("It depends",()=>stop("Record the missing condition with a reviewer.",true));
+  if(replay) select(replay.policy);
 }
 function load(x,price=25) {
   for(const k of ["received","billed","returned"]) el(k).value=x[k]??0;
@@ -95,6 +108,8 @@ function load(x,price=25) {
   evaluate();
 }
 function evaluate() {
+  for(const id of ["correct","share","flip","linkBox"]) el(id).hidden=true;
+  text("correction","");
   const unknown=el("unknown").checked;
   el("received").disabled=unknown;
   const x=box(unknown?null:el("received").valueAsNumber,el("billed").valueAsNumber,el("returned").valueAsNumber);
@@ -111,9 +126,28 @@ function evaluate() {
   text("result",(price!==25 ? "REVIEW · Price differs from $25. Quantity rule skipped." :
     Workflow.decide(rule,x).toUpperCase()+" · "+(unknown?"Missing receipt.":limits+"."))
     +" Bill "+amount+". "+exposure);
+  el("share").hidden=false;
+  el("share").onclick=()=>{
+    const data=[rule.tenant,rule.policy,rule.tolerance,x.received,x.billed,x.returned,price];
+    el("link").value=location.href.split("#")[0]+"#lesson="+encodeURIComponent(JSON.stringify(data));
+    el("linkBox").hidden=false;el("link").select();
+  };
+  if (price!==25 || rows===null) return;
+  const limit=(rule.policy==="two_way"?96:Math.min(96,rows))+rule.tolerance;
+  const opposite=x.billed<=limit?limit+1:limit;
+  if(opposite>0) {
+    el("flip").hidden=false;
+    text("flip",`Try ${opposite} billed → ${x.billed<=limit?"hold":"clear"}`);
+    el("flip").onclick=()=>load({...x,billed:opposite});
+  }
+  if (x.billed>rows && rows>0) {
+    text("correction",`If you only want to pay for the ${rows} on hand, request a new ${usd(price*rows)} invoice. Paying that amount against ${amount} would leave ${usd(price*(x.billed-rows))} open. This rule only decides whole bills.`);
+    el("correct").hidden=false;
+    el("correct").onclick=()=>load({...x,billed:rows});
+  }
 }
 for(const [label,get] of Object.entries({
-  "Full pallet":()=>[box(96,96)], "Partial":()=>[box(32,32)], "Return":()=>[box(96,96,1)],
+  "Full pallet":()=>[box(96,96)], "Partial":()=>[box(32,32)], "96 billed, 32 here":()=>[box(32,96)], "Return":()=>[box(96,96,1)],
   "Missing":()=>[box(null,96)], "Price changed":()=>[box(96,96),26],
   "At limit":()=>[box(96,96+rule.tolerance)], "One above":()=>[box(96,97+rule.tolerance)]
 })) {
@@ -132,4 +166,18 @@ el("save").onclick=()=>{
   a.download="workflow.v2.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 el("tenant").onchange=el("tolerance").oninput=el("reset").onclick=()=>teach();
-teach();
+function restore() {
+  if(!location.hash) return teach();
+  try {
+    if(!location.hash.startsWith("#lesson=")||location.hash.length>300) throw Error();
+    const [tenant,policy,t,r,b,k,price]=JSON.parse(decodeURIComponent(location.hash.slice(8)));
+    const x=box(r,b,k);
+    if(!["north","south"].includes(tenant)||!["two_way","three_way"].includes(policy)
+      ||!Number.isInteger(t)||t<0||t>20||!Workflow.valid(x)||r>96||k===null||k>96
+      ||!Number.isFinite(price)||price<.01||price>100000||+price.toFixed(2)!==price) throw Error();
+    el("tenant").value=tenant;el("tolerance").value=t;
+    teach(2,{policy,x,price});
+  } catch {teach();text("explain","Invalid lesson link. Start a new one.");}
+}
+window.addEventListener("hashchange",restore);
+restore();

@@ -25,3 +25,11 @@ python3 -B -S audit.py
 ```
 
 Node 20+ enables the additional browser contract test. It compares 20 valid and failing inputs with Python, then verifies 84 generated exports covering both policies, both tenants and all 21 allowances. The full Python audit separately exercises synthesis and the local portal. This guided two-question lesson uses the closed-form witness above. For arbitrary demonstrations, search, rollback and portal repair use the existing Python studio.
+
+## Boundaries and replays
+
+The candidate display separates a possible full-order requirement from the two exportable checks. The user sets an allowance explicitly. The questions narrow policies at that allowance and cannot identify the allowance from two answers. Try **96 billed, 32 here**, then **Request a corrected bill**. The new invoice covers 32 units. The sandbox cannot partially settle an outstanding 96-unit bill. The flip button changes only billed units to the nearest opposite decision at the fixed allowance.
+
+**Share this example** selects a URL with the customer, taught policy, allowance and probe. Opening it rebuilds the lesson and requires approval again. The link never sends a message.
+
+For cross-browser-size regression checks, see [Trial's integration script](https://github.com/radalzubi/trial/blob/main/lab_check.py). With complete sibling checkouts, Chromium and Python Playwright installed, run `python ../trial/lab_check.py`. The run uses in-memory assets with network disabled. On this shared Linux host Chromium 156 took 10.90 ms median at 58f07ef and 4.60 ms after these additions for alternating 95/96-carton SVG render plus layout at 1440 px. Each series drops five warmups and uses 20 samples. Scheduling and JIT variance are large. This single run does not establish a speedup or end-to-end latency.

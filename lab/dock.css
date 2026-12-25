@@ -26,3 +26,8 @@ input{width:6.5em}#tolerance{width:4.2em}input[type=checkbox]{width:1.2em;min-he
 #result{border-left:5px solid #a33411;padding:.8em;background:#eee7d5}
 details{padding:1em 0;border-bottom:1px solid}summary{cursor:pointer}pre{overflow:auto;font-size:.87rem}
 @media(max-width:760px){body{font-size:16px}header{padding:.6rem 0}nav{gap:.8rem}h1{max-width:none}.stage{display:block}svg{max-height:210px}.visual{padding:.6em 1em}.label,.counts{font-size:.77rem}.note{font-size:.9rem;margin-bottom:1em}article{padding-top:.7em}h2{font-size:1.65rem}#explain{margin:.8em 0}#exports a{margin:.4rem 0}}
+#candidates{border-left:3px solid #903315;padding:.4em .7em;background:#f4ecd7;font-size:.92em;margin-bottom:1em}
+#linkBox:not([hidden]){display:block;margin-top:1em}
+#link{width:100%}
+#probe>button{margin:.22em 0}
+@media(max-width:420px){.visual,article{padding-inline:.75rem}svg{max-height:178px}#actions{gap:.38em}#actions button{padding-inline:.6em}}
