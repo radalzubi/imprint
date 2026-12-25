@@ -76,3 +76,23 @@ button:disabled{color:#635f54;background:#e6e3db;cursor:default}
 #comparison span{height:.9em;background:#a33411}
 #comparison div+div span{background:#176443}
 #proof button{margin-top:.35rem}
+[hidden]{display:none!important}
+#candidates:empty,#conflict:empty{display:none}
+#lessonSettings{font-size:.91rem;border-bottom:0;padding:.5rem 0 0}
+#lessonSettings p{margin:.35rem 0}
+#lessonSettings .settings{border:none;padding:.2rem 0}
+summary{font-weight:600;min-height:44px;padding:.55rem 0}
+#evidence .ledgerHead{justify-content:flex-start}
+#evidence,#competition{padding-block:.45rem}
+#evidence>summary{font-size:1.1rem}
+#actions button{min-width:6.2rem}
+#sweep summary{min-height:0}
+@media(max-width:480px){#actions button{min-width:0}#actions{gap:.4rem}.stage article h2{line-height:1.08}}
+h1,h2{text-wrap:balance}
+@media(max-width:400px){
+.counts{font-size:.7rem;letter-spacing:0}
+#pallet{max-height:150px}
+.visual{padding-block:.6rem}
+.stage article h2{margin-top:.3em}
+.note{font-size:.9rem}
+}

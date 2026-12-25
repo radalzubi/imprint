@@ -16,9 +16,9 @@ function showLogic(status) {
   const picked=status.ready;
   const shortest="https://github.com/radalzubi/imprint/blob/777a2db7952994f8db4f854a26e1be61f7b1baad/lab/specificity.js#L19-L35";
   el("logic").href=status.contradiction.length?shortest:sourceRoot+(rejected?"lab/lesson.js#L17-L35":picked?"lab/lesson.js#L27-L35":"lab/infer.js#L2-L11");
-  text("logic",rejected?"Why the lesson stopped":picked?"What allows export":"Candidate search");
+  text("logic",rejected?"Why the lesson stopped":picked?"What allows export":"How the rules narrow");
   el("logicTest").href=sourceRoot+(rejected?"test_reference.py#L80-L103":picked?"test_lab.py#L61-L90":"test_reference.py#L56-L91");
-  text("logicTest",rejected?"Conflict tests":picked?"Teaching tests":"Reference checks");
+  text("logicTest",rejected?"Conflict tests":picked?"Teaching tests":"Check the counts");
 }
 
 function pallet(x) {
@@ -51,7 +51,7 @@ function pallet(x) {
     else art += `<path d="M${cx-42} ${y}l42 -20 42 20 -42 20Z M${cx} ${y+20}v29" fill="none" stroke="#574735" stroke-dasharray="3 4" opacity=".38"/>`;
   }
   svg.innerHTML = art;
-  const msg = x.received === null ? "Receipt unknown" : `${net} kept · ${x.returned} returned (red) · ${96-x.received} absent`;
+  const msg = x.received === null ? "Receipt unknown" : `${net} kept · ${x.returned} returned · ${96-x.received} absent`;
   svg.setAttribute("aria-valuetext",msg);
   text("counts",msg);
 }
@@ -91,6 +91,7 @@ function redrawMatrix() {
     "Quantity preview paused for review";
   text("forecast",caption);
   text("survive",fitted.length+" / 42 fit"+(editing<0?"":" without #"+(editing+1)));
+  el("possibilities").hidden=!rows.length;
   const matrix=el("matrix");
   matrix.setAttribute("aria-label",el("survive").textContent+". "+caption);
   if(!matrix.children.length){
@@ -115,6 +116,10 @@ function redrawMatrix() {
   });
 }
 function historyView(status) {
+  el("evidence").open=rows.length>0;
+  const t=allowance();
+  text("settingLabel",el("tenant").selectedOptions[0].textContent+" · "+
+    (Number.isInteger(t)?(t?"Allow "+t+" extra carton"+(t===1?"":"s"):"No extra cartons allowed"):"Check allowance"));
   const list=el("history");
   list.replaceChildren();
   rows.forEach((x,i)=>{
@@ -147,13 +152,13 @@ function historyView(status) {
   });
   const ranges=infer(rows,Workflow);
   const range=a=>!a.length?"none":a.length===1?"+"+a[0]:"+"+a[0]+" through +"+a.at(-1);
-  text("space",status.options.length+" of 42 exportable combinations fit your answers. Order only "+
+  text("space",status.options.length+" of 42 rules fit. Order only "+
     range(ranges.two_way)+". Net receipts "+range(ranges.three_way)+".");
   text("why",rows.length ?
-    "Each additional unit permits $25 more on this matched-price order. Your chosen allowance is an assumption." :
-    "Drag the pallet or change the bill, then record a decision. Each answer will appear here.");
+    "Each extra carton allows another $25 on the bill." :
+    "Your decisions appear here.");
   text("conflict",status.contradiction.length ?
-    "No supported policy fits "+status.contradiction.map(i=>"#"+(i+1)).join(" and ")+". This is a shortest conflict. Edit or remove a highlighted answer." :
+    "No supported policy fits "+status.contradiction.map(i=>"#"+(i+1)).join(" and ")+". These are the fewest answers in conflict. Edit or remove one." :
     status.duplicate>=0 ? "Repeated quantities at #"+(status.duplicate+1)+". Remove or revise the duplicate before export." : "");
   el("undo").disabled=!rows.length;
   el("challenge").disabled=status.options.length<2 || rows.length>=12 || !el("tolerance").checkValidity();
@@ -184,13 +189,14 @@ function updateQuestion() {
   const x=draft;
   const net=x.received-x.returned;
   const risk=Math.max(0,x.billed-net)*25;
-  text("phase",editing>=0?"Revise answer "+(editing+1):pristine()?"01 / Partial delivery":"Decision "+Math.min(12,rows.length+1)+" / 12");
-  text("prompt",pristine()?"If 32 arrived and only 32 are billed, do you pay for those now?":
-    `${net} on hand. ${x.billed} billed. Pay now?`);
-  text("money",usd(x.billed*25)+" · "+(risk?usd(risk)+" above net receipts.":usd((96-x.billed)*25)+" remains unbilled."));
+  text("phase",editing>=0?"Revise answer "+(editing+1):pristine()?"Supplier invoice":"Bill "+Math.min(12,rows.length+1));
+  text("prompt",pristine()?"32 arrived. The bill is for 32. Pay $800 now?":
+    net+" on hand. "+x.billed+" billed. Pay now?");
+  text("money",pristine()?"64 cartons are still due.":risk?
+    usd(risk)+" of the "+usd(x.billed*25)+" bill covers cartons you don’t have.":usd(x.billed*25)+" for "+x.billed+" cartons.");
   const t=allowance();
-  text("explain",notice || (pristine()?"Pay the whole 32-carton invoice. A bill for all 96 would need correction under strict matching.":
-    `At +${t}, the order permits ${96+t}. The receipt check permits ${net+t}.`));
+  text("explain",notice || (pristine()?"Pay for this delivery or ask the supplier to wait.":
+    "Checking the order allows "+(96+t)+" cartons. Checking delivery too allows "+(net+t)+"."));
   syncControls(draft);
 }
 function syncControls(x) {
@@ -221,9 +227,9 @@ function refresh(allowDraft=false,probe=null) {
   if(paused || ((contradiction.length||duplicate>=0) && editing<0)) {
     text("phase","Manual review");
     text("prompt",paused?"What else matters?":contradiction.length?"These answers don’t fit.":"Same line twice.");
-    text("candidates",paused?"Unresolved evidence. No rule exported.":el("conflict").textContent);
-    text("explain",paused?"Ask a reviewer before continuing.":rows.length===1?
-      "A full-delivery requirement is outside these rules.": "Revise your answer or remove a conflicting line.");
+    text("candidates",paused?"The bill needs review.":el("conflict").textContent);
+    text("explain",paused?"This lesson checks quantities only.":rows.length===1?
+      "Both checks disagree with that answer. Neither requires a full delivery.": "Revise your answer or remove a conflicting line.");
     action("Try again",()=>{
       if(paused) {paused=false;refresh();}
       else removeRow(status.retryIndex);
@@ -237,15 +243,15 @@ function refresh(allowDraft=false,probe=null) {
     rule.revision=revision;
     text("why",Specificity.explain(rule));
     const net=policy==="three_way";
-    text("phase","Ready / "+rows.length+" examples");
-    text("prompt",net?"Order and net receipts":"Order only");
-    text("money",net?"Returns lower the receipt limit.":"Known short receipts can pass.");
-    text("candidates",`1 of 2 supported rules at +${tolerance}. ${options.length===1?"All other allowances ruled out.":options.length+" combinations still fit across all allowances."}`);
-    text("explain","Test an invoice below. Add more evidence to challenge your decision.");
-    text("rule",`${net?"Check both order and net receipts":"Check order only"}. Add ${tolerance} units to each limit. Unknown quantities hold.`);
+    text("phase","Your rule after "+rows.length+" answers");
+    text("prompt",net?"Check the order and delivery":"Check the order only");
+    text("money",net?"Subtract returns from the delivery.":"Bills can pass before every carton arrives.");
+    text("candidates",options.length===1?"Only this rule fits your answers.":options.length+" rules still fit. Your allowance of "+tolerance+" picks this one.");
+    text("explain","Try another bill or test the rule on other shipments.");
+    text("rule",(net?"Check the order and the cartons kept.":"Check the order only.")+" Add "+tolerance+" units to each limit. Hold the bill if any count is missing.");
     text("json",JSON.stringify(rule,null,2));
     const single=Workflow.decide(rule,box(32,32));
-    text("pair",`32 of 96 arrived. At $25 each, INV-A and INV-B each bill $800 for 32. Your rule says ${single.toUpperCase()} on each in isolation. Together they claim 64 cartons, leaving $800 unsupported. Trial tests a separate shared reservation limit.`);
+    text("pair","Two $800 invoices each cover the same 32 cartons. Your rule would "+single+" each on its own. Trial runs a separate test to stop both bills claiming those cartons.");
     el("raceLink").href=trialUrl+"#reserveLedger";
     action("Test & export",()=>{
       el("probe").scrollIntoView({block:"start"});
@@ -262,12 +268,14 @@ function refresh(allowDraft=false,probe=null) {
   }
   const t=allowance();
   text("candidates",editing>=0 ? "Editing #"+(editing+1)+". Choose Pay or Hold to replace it." :
-    !rows.length ? (pristine()?"Would you wait for all 96? Both supported checks would pay this partial delivery.":"Compare the order alone with a rule that also checks net receipts.") :
-    selected.length ? `${selected.length} remain at +${t}. ${options.length} fit across all allowances.` :
+    !rows.length ? (pristine()?"":"Choose whether this bill can be paid.") :
+    selected.length ? (rows.length===1 && Workflow.key(rows[0])===Workflow.key(box(32,32))?
+      "All 42 rules accept the first bill. Both checks allow 32, for each of the 21 allowances from 0 to 20.":
+      selected.length+" rules fit at +"+t+". "+options.length+" fit across all allowances.") :
     `None fit +${t}. Try +${options[0]?.tolerance} or revise your evidence.`);
   if(rows.length<12 || editing>=0) {
     action("Pay now",()=>choose("clear"),true);
-    action("Hold",()=>choose("hold"));
+    action("Hold",()=>choose("hold"),true);
     action("It depends",()=>{paused=true;refresh();});
   } else text("explain","At the 12-line limit. Remove a line or choose a compatible allowance.");
   if(editing>=0) action("Cancel",()=>{editing=-1;paused=false;refresh(true);});
@@ -281,7 +289,7 @@ function newExample(witness) {
   draft=witness ? box(witness.received,witness.billed,witness.returned)
     : Lesson.challenge(rows,allowance()) || box(96,96);
   editing=-1;paused=false;
-  notice=witness?"One of the shortest checks for your rule. Choose your own answer.":"";
+  notice=witness?"This bill helps distinguish the remaining rules.":"";
   refresh();
   stage.scrollIntoView({block:"start"});
   el("arrived").focus({preventScroll:true});
@@ -327,7 +335,7 @@ function evaluate() {
   el("pallet").setAttribute("role",el("manipulate").hidden?"img":"slider");
   const net = x.received===null ? null : x.received-x.returned;
   const amount=usd(price*x.billed);
-  const exposure=net===null ? "Receipt exposure unknown." : usd(price*Math.max(0,x.billed-net))+" above net receipts.";
+  const exposure=net===null ? "The delivery count is missing." : usd(price*Math.max(0,x.billed-net))+" above the value of the cartons kept.";
   const limits="Order limit "+(96+rule.tolerance)+(rule.policy==="three_way" && net!==null?" · Receipt limit "+(net+rule.tolerance):"");
   text("result",(price!==25 ? "REVIEW · Price differs from $25. Quantity rule skipped." :
     Workflow.decide(rule,x).toUpperCase()+" · "+(unknown?"Missing receipt.":limits+"."))
@@ -343,7 +351,7 @@ function evaluate() {
   const opposite=x.billed<=limit?limit+1:limit;
   if(opposite>0) {
     el("flip").hidden=false;
-    text("flip",`Try ${opposite} billed → ${x.billed<=limit?"hold":"clear"}`);
+    text("flip",`Try ${opposite} billed`);
     el("flip").onclick=()=>load({...x,billed:opposite});
   }
   if (x.billed>net && net>0) {
@@ -492,19 +500,19 @@ function displaySweep(saved=null,inspect=true) {
   el("comparison").hidden=!first;
   el("repair").hidden=true;
   el("revert").hidden=!prior;
-  text("tally",count(excess+delayed)+" mismatches / 556,101 bills · r"+revision);
+  text("tally",count(excess+delayed)+" mismatches / 556,101 bills · Revision "+revision);
   if(!first) {
     text("witness",saved?
       "Same bill rechecked · "+saved.line.billed+" billed, "+(saved.line.received-saved.line.returned)+" kept. "+
-      saved.actual.toUpperCase()+" → "+Workflow.decide(rule,saved.line).toUpperCase()+". All combinations rechecked.":
+      saved.actual.toUpperCase()+" changed to "+Workflow.decide(rule,saved.line).toUpperCase()+". All combinations rechecked.":
       "Every complete shipment matches this target. Try the 5% contract to find a limit of your rule.");
-    text("proposal",saved?"Revised answers are in Shipment evidence. Approve this revision below to replay it in Trial.":
+    text("proposal",saved?"Check your revised answers, then approve the rule to test it in Trial.":
       "Missing counts, changed prices and overlapping invoices need separate checks below.");
     return;
   }
   const {line,actual,expected,cap,limit}=first;
   if(inspect) load(line);
-  text("witness",count(excess)+" would clear too much · "+count(delayed)+" would delay valid bills. First failure: "+
+  text("witness",count(excess)+" would clear too much · "+count(delayed)+" would delay valid bills. First mismatch · "+
     line.received+" arrived − "+line.returned+" returned. Your rule would "+actual+" the "+
     usd(line.billed*25)+" bill for "+line.billed+". The target says "+expected+
     " because "+line.billed+(expected==="clear"?" fits":" exceeds")+" its limit of "+limit+"."+
@@ -515,17 +523,17 @@ function displaySweep(saved=null,inspect=true) {
   }
   const patch=revision>=1000000?{blocked:false}:Sweep.repair(rule,target);
   if(!patch) {
-    text("proposal","No exact repair in workflow.v2. Net receipts would need at least +4 to pay 84 on 80, but at most +2 to hold 43 on 40. Order-only pays both. Send percentage terms to review.");
+    text("proposal","No exact repair with a fixed allowance. Net receipts would need at least +4 to pay 84 on 80, but at most +2 to hold 43 on 40. Order-only pays both. Send percentage terms to review.");
     return;
   }
   if(patch.blocked || revision>=1000000) {
-    text("proposal",patch.blocked?"A distinguishing example needs room. Remove one of the twelve answers before revising.":"Revision limit reached. Restart the lesson.");
+    text("proposal",patch.blocked?"Remove an answer to make room for the bill that separates these rules.":"Revision limit reached. Restart the lesson.");
     return;
   }
-  const edits=patch.changed.map(x=>"#"+(x.index+1)+" → "+x.decision).join(", ");
-  text("proposal","Proposed "+(patch.next.policy==="three_way"?"net receipts":"order only")+" +0 for "+rule.tenant+
+  const edits=patch.changed.map(x=>"#"+(x.index+1)+" to "+x.decision).join(", ");
+  text("proposal","Try "+(patch.next.policy==="three_way"?"net receipts":"order only")+" +0 for "+rule.tenant+
     ". "+(edits?"Change "+edits+". Every listed edit is required. ":"Keep all answers. ")+
-    (patch.add?"Add 96 billed on 95 received → "+patch.next.examples.at(-1).decision+". ":"")+
+    (patch.add?"Add 96 billed on 95 received and choose "+patch.next.examples.at(-1).decision+". ":"")+
     "Approval resets. You can undo this revision.");
   el("repair").hidden=false;
   el("repair").onclick=()=>{

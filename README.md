@@ -1,14 +1,14 @@
 # Imprint
 
-**[Run Imprint →](https://radalzubi.github.io/radalzubi/imprint/index.html)** · [All six experiments](https://radalzubi.github.io/radalzubi/)
+**[Run Imprint](https://radalzubi.github.io/radalzubi/imprint/index.html)** · [All six experiments](https://radalzubi.github.io/radalzubi/)
 
-Only 32 of 96 cartons arrived. Pay for 32, then decide whether to accept a bill that exceeds net receipts. Drag the pallet or revise a previous answer. Watch the 42 policy and allowance combinations narrow, inspect the first conflict and send an approved workflow.v2 to [Trial](https://radalzubi.github.io/radalzubi/trial/index.html).
+You ordered 96 cartons. The supplier delivered 32 and billed $800 for those 32. Would you pay now or wait for the rest?
 
-[Run locally and reproduce](LAB.md) · [Candidate search](lab/lesson.js) · [Independent interval checks](test_reference.py)
+Choose **Pay now** or **Hold** in the [receiving dock](lab/index.html). Watch which rules fit your answers. With no extra cartons allowed, 95 delivered and 96 billed puts $25 in dispute. Try a return, change the allowance or check the first bill your rule gets wrong.
 
-The [receiving dock](lab/index.html) runs from bundled assets. Its rule evaluates one matched-price line. If two different bills each claim the same delivered cartons, the receiving dock shows the exposure. Trial runs the separate reservation ledger. Keep real bills out of replay links and downloads.
+Send the rule to [Trial](https://radalzubi.github.io/radalzubi/trial/index.html) to compare how it treats other invoices. Imprint checks one line at a time. Trial’s separate two-invoice test shows why a shared delivery needs its own balance. Use fictional records only.
 
-Try **Pay now** twice, then **Test & export** and **Find the first failure**. Check 556,101 synthetic shipment combinations, inspect the first discrepancy, and revise the lesson or prove why a 5% target cannot be expressed. [Independent counts](test_sweep.py)
+[Run locally and review limits](LAB.md) · [Rule search](lab/lesson.js) · [Interval checks](test_reference.py) · [Checks across 556,101 possible bills](test_sweep.py)
 
 [![Verify](https://github.com/radalzubi/imprint/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/radalzubi/imprint/actions/workflows/check.yml)
 

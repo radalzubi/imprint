@@ -13,10 +13,10 @@ Visit http://127.0.0.1:8700/imprint/. An individual copy can still export a file
 
 ## Reproduce a lesson
 
-1. At $25 each, clearing 32 of 96 would release $800. Holding that first bill or answering “It depends” blocks export.
+1. At $25 each, clearing 32 of 96 would release $800. All 42 rules accept that first bill, so paying for 32 rules out none of them. Holding the bill conflicts with all 42. “It depends” pauses the lesson.
 2. Choose Pay now, then Hold on the 96-unit bill with 95 received. At zero allowance, only the order rule would clear. Holding selects the receipt gate. With an allowance of t units the witness instead receives 95 − t. That puts the bill one above the strict limit for every supported setting.
 3. Try Full pallet and Return. A single return puts $25 of the bill above net receipts. Missing evidence holds. A price of $26 flags manual review outside the rule. Only matched-price quantities go into the actual contract. A probe never silently becomes a teaching example.
-4. Approve and export. Check the file with Python using the command below, replacing the example path as necessary. Trial can read the file or open a direct link. No real approval or accounting write occurs.
+4. Choose **Approve rule for testing** and **Download rule**. Check the file with Python using the command below, replacing the example path as necessary. Trial can read the file or open a direct link. No real approval or accounting write occurs.
 
 ```sh
 python3 -c 'import contract,pathlib,sys; print(contract.loads(pathlib.Path(sys.argv[1]).read_bytes()))' workflow.v2.json
@@ -28,7 +28,7 @@ Node 20+ enables the additional browser contract test. It compares 20 valid and 
 
 ## Boundaries and replays
 
-The candidate display separates a possible full-order requirement from the two exportable checks. The user sets an allowance explicitly. The decision at the chosen allowance can be unique while several other allowances still fit. For example, holding at +0 after 95 arrived isolates net receipts with zero allowance. Holding at +4 after 91 arrived leaves five allowances. Try **96 billed, 32 here**, then **Request a corrected bill**. The new invoice covers 32 units. The sandbox cannot partially settle an outstanding 96-unit bill. The flip button changes only billed units to the nearest opposite decision at the fixed allowance.
+The 42 rules combine two checks and 21 allowances. None requires the entire order to arrive. The user sets an allowance explicitly. The decision at the chosen allowance can be unique while several other allowances still fit. For example, holding at +0 after 95 arrived isolates net receipts with zero allowance. Holding at +4 after 91 arrived leaves five allowances. Try **96 billed, 32 here**, then **Request a corrected bill**. The new invoice covers 32 units. The sandbox cannot partially settle an outstanding 96-unit bill. The flip button changes only billed units to the nearest opposite decision at the fixed allowance.
 
 **Share this example** selects a URL with the customer, taught policy, allowance and probe. Opening it rebuilds the lesson and requires approval again. The link never sends a message. Switching customers clears the lesson, approval, saved-link fields and allowance. The new lesson starts at +0. The [cross-repository check](https://github.com/radalzubi/trial/blob/main/lab_check.py) exercises this reset after approval at +20.
 
@@ -68,7 +68,7 @@ Run `python3 -B -S -m unittest test_sweep -v` with Node. The independent check e
 
 ## How many answers actually identify the rule?
 
-The allowance is chosen explicitly. With +0, paying both initial bills picks order-only. Yet **41 of the 42 combinations** still explain the two answers when the allowance is unknown. Holding a 97-unit bill against all 96 received rules out every remaining alternative. The explanation under **Shipment evidence** shows a shortest check. **Teach another** loads the next proposed quantities. Only your own answer becomes evidence. **Find a split** still chooses a balanced question. The 12-answer limit still applies.
+The allowance is chosen explicitly. With +0, paying both initial bills picks order-only. Yet **41 of the 42 combinations** still explain the two answers when the allowance is unknown. Holding a 97-unit bill against all 96 received rules out every remaining alternative. The explanation under **Your answers and the rules they allow** shows a shortest check. **Teach another** loads the next proposed quantities. Only your own answer becomes evidence. **Find a bill where rules disagree** still chooses a balanced question. The 12-answer limit still applies.
 
 The [search](lab/specificity.js) includes the supplied rule and every other combination that agrees on all saved answers. For each possible follow-up it computes which rivals make the same decision. A single question works when no rival agrees. If none works, a pair works when no rival agrees twice. In the example above, the search already knows the answer on 96 billed against 95 received. For a different lesson where nothing is known, two questions always suffice.
 

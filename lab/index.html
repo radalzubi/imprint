@@ -7,11 +7,11 @@
 </head><body>
 <header><strong>▰ Imprint</strong><nav><a href="https://radalzubi.github.io/radalzubi/">All labs</a><a href="https://rad-alzubi.snugcactus.chatgpt.site/imprint/">Original studio</a> <a href="https://github.com/radalzubi/imprint/tree/main/lab">Code</a> <a href="https://github.com/radalzubi/imprint/blob/main/test_lab.py">Tests</a></nav></header>
 <main>
-<h1>Teach software when to pay a supplier's bill.</h1>
-<p class="note">Synthetic invoices · Only the quantity check is automated. No money moves.</p>
+<h1>When can you pay for a partial shipment?</h1>
+<p class="note">Teach software when to pay a supplier’s bill using sample invoices.</p>
 <section class="stage" aria-label="Teaching lesson">
 <div class="visual">
-<div class="label">PO 0196 &nbsp; / &nbsp; 96 cartons ordered</div>
+<div class="label">96 cartons ordered at $25 each</div>
 <div class="cargo">
 <svg id="pallet" viewBox="0 0 520 410" role="slider" tabindex="0" aria-label="Cartons received" aria-valuemin="0" aria-valuemax="96" aria-valuenow="32"></svg>
 <div class="stamp"><b id="billTotal">$800</b> <span id="billUnits">32 × $25</span></div>
@@ -22,7 +22,7 @@
 <label>Returns <input id="returns" type="range" min="0" max="32" value="0"><output for="returns">0</output></label>
 <label>Billed <input id="bill" type="range" min="1" max="117" value="32"><output for="bill">32</output></label>
 </div>
-<div class="palletHelp">Drag the pallet vertically or adjust the sliders.</div>
+<div class="palletHelp">Drag the pallet up or down to change the delivery.</div>
 </div>
 <article><div class="label" id="phase"></div>
 <div aria-live="polite"><h2 id="prompt"></h2><p id="money"></p></div>
@@ -34,27 +34,29 @@
 <div class="legend"><span>✓ Pay</span><span>– Hold</span><span>× Ruled out</span></div>
 <p id="forecast"></p>
 </div>
+<details id="lessonSettings"><summary id="settingLabel">North · No extra cartons allowed</summary>
+<p>Choose how many extra cartons the bill may include. Changing the customer clears your answers.</p>
 <div class="settings"><label>Customer <select id="tenant"><option value="north">North</option><option value="south">South</option></select></label>
-<label>Allowance <input type="number" min="0" max="20" value="0" id="tolerance" required> units</label>
-<button id="reset">Restart</button></div>
+<label>Allowance <input type="number" min="0" max="20" value="0" id="tolerance" required> cartons</label>
+<button id="reset">Restart</button></div></details>
 </article>
 </section>
-<section id="evidence">
-<div class="ledgerHead"><h2>Shipment evidence</h2>
-<button id="challenge">Find a split</button>
+<details id="evidence"><summary>Your answers and the rules they allow</summary>
+<div class="ledgerHead">
+<button id="challenge">Find a bill where rules disagree</button>
 <button id="undo">Undo</button><button id="shareLesson">Share lesson</button></div>
 <p id="space"></p><p id="conflict" role="status"></p>
 <div id="history"></div>
 <p id="why"></p>
-<a id="logic">Candidate search</a> · <a id="logicTest">Reference checks</a>
+<a id="logic">How the rules narrow</a> · <a id="logicTest">Check the counts</a>
 <label id="lessonBox" hidden>Replay URL · approval excluded <input id="lessonLink" type="text" readonly></label>
-</section>
-<section id="probe" hidden><h2>Try to break your rule</h2>
+</details>
+<section id="probe" hidden><h2>Test your rule</h2>
 <p id="rule"></p>
-<section id="sweep" aria-label="Adversarial test">
+<section id="sweep" aria-label="Check against a payment rule">
 <div class="ledgerHead"><label>Test against <select id="standard">
 <option value="north">North · net receipts</option><option value="south">South · order only</option>
-<option value="rate">5% above net</option></select></label>
+<option value="rate">5% above cartons kept</option></select></label>
 <button class="primary" id="hunt">Find the first failure</button></div>
 <div id="proof" hidden>
 <div role="status"><h3 id="tally"></h3><p id="witness"></p></div>
@@ -62,13 +64,11 @@
 <p id="proposal"></p>
 <button id="repair">Revise &amp; recheck</button>
 <button id="revert" hidden>Restore my rule</button>
-<details><summary>How was this counted?</summary><p>For 96 ordered, check arrivals from 96 down to zero, returns from zero through the arrival count and bills from 1 to 117 in ascending order. Every rule clears a prefix of bills. We locate its end by binary search and count the difference between limits. One case per combination, matched $25 price, known counts only. Counts measure disagreements with the selected target, not their frequency in practice.</p>
-<a href="https://github.com/radalzubi/imprint/blob/777a2db7952994f8db4f854a26e1be61f7b1baad/lab/sweep.js">Search and revision</a> · <a href="https://github.com/radalzubi/imprint/blob/777a2db7952994f8db4f854a26e1be61f7b1baad/test_sweep.py">Independent enumeration</a> · <a href="https://github.com/radalzubi/imprint/blob/777a2db7952994f8db4f854a26e1be61f7b1baad/lab/specificity.js#L37-L73">Shortest check</a> · <a href="https://github.com/radalzubi/imprint/blob/777a2db7952994f8db4f854a26e1be61f7b1baad/test_specificity.py#L58-L111">Minimality tests</a></details>
+<details><summary>How was this counted?</summary><p>We test 96 down to zero arrivals, every possible number of returns and bills for 1 to 117 cartons. Each carton costs $25. For each delivery we use binary search to find the largest bill each rule accepts. The gap between limits counts disagreements. Every combination counts once, regardless of how often it might happen.</p>
+<a href="https://github.com/radalzubi/imprint/blob/777a2db7952994f8db4f854a26e1be61f7b1baad/lab/sweep.js">Search and revision</a> · <a href="https://github.com/radalzubi/imprint/blob/777a2db7952994f8db4f854a26e1be61f7b1baad/test_sweep.py">Check the counts</a> · <a href="https://github.com/radalzubi/imprint/blob/777a2db7952994f8db4f854a26e1be61f7b1baad/lab/specificity.js#L37-L73">Find the fewest examples</a> · <a href="https://github.com/radalzubi/imprint/blob/777a2db7952994f8db4f854a26e1be61f7b1baad/test_specificity.py#L58-L111">Tests for the fewest examples</a></details>
 </div></section>
 <div id="cases"></div>
-<aside id="competition"><strong>What if two invoices claim the same pallet?</strong>
-<p id="pair"></p>
-<a id="raceLink" href="https://radalzubi.github.io/radalzubi/trial/index.html#reserveLedger">Race two workers in Trial →</a></aside>
+
 <div class="inputs">
 <label>Received <input id="received" type="number" min="0" max="96"></label>
 <label>Returned <input id="returned" type="number" min="0" max="96"></label>
@@ -83,13 +83,16 @@
 <button id="nextProbe">Next example</button>
 <label id="linkBox" hidden>Replay URL · approval excluded <input id="link" type="text" readonly></label>
 <p><a id="decisionCode">Decision engine</a> · <a id="decisionTest">Boundary tests</a> · <a href="https://github.com/radalzubi/imprint/blob/e859ef95f8fe0141e17279e6cc69cf6bf0308762/workflow.sample.json#L10-L11">Example file</a></p>
-<details><summary>Inspect the validated workflow.v2</summary><pre id="json"></pre></details>
-<p>Approval covers one line with identical units and a matched price. Trial checks this rule against independent fictional cases. Changing the customer starts a new lesson. Changing the allowance recomputes the remaining policies and revokes approval.</p>
-<button id="approve" class="primary">Approve for sandbox testing</button>
-<div id="exports" hidden><button id="save">Export workflow.v2</button> <a class="primary" id="send" href="https://radalzubi.github.io/radalzubi/trial/index.html">Replay in Trial →</a></div>
+<details><summary>Inspect the rule file</summary><pre id="json"></pre></details>
+<p>This rule checks one invoice line at a time. Trial can test it on other sample invoices. Approval never sends money.</p>
+<button id="approve" class="primary">Approve rule for testing</button>
+<div id="exports" hidden><button id="save">Download rule</button> <a class="primary" id="send" href="https://radalzubi.github.io/radalzubi/trial/index.html">Test this rule in Trial</a></div>
 </section>
-<details><summary>How the lesson works</summary><p>Paying for 32 of 96 rules out a full-delivery requirement. Two supported rules still fit. In the starting example, the next bill sits exactly one carton beyond the receipt allowance. Holding it chooses net receipts. Paying it chooses the order alone. Both rules hold unknown counts and bills above the order allowance. A mismatched price requires human review outside this quantity contract.</p>
-<p>Each colored mark is one surviving combination of a policy and an allowance. The outlined column shows the allowance you chose. Move a slider to see which marks would pay or hold. Your answer removes incompatible combinations. Select Find a split to test a line that divides the remaining possibilities. Removing an answer can restore candidates. In a conflict the highlighted rows identify a set of answers that cannot all be true under these policies.</p>
+<details id="competition"><summary>Can two bills claim one delivery?</summary>
+<p id="pair"></p>
+<a id="raceLink" href="https://radalzubi.github.io/radalzubi/trial/index.html#reserveLedger">Run the two bills in Trial</a></details>
+<details><summary>How the lesson works</summary><p>One rule compares the bill with the order. The other also checks how many cartons you kept after returns. Each allows 0 to 20 extra cartons, giving 42 possible rules. Requiring the entire shipment is outside this set.</p>
+<p>After your first answer, each mark shows a rule. The outlined column uses your allowance. A crossed mark disagrees with an answer you gave. Edit or remove an answer to bring rules back. Both checks hold bills with missing counts. A price change needs a person to review it.</p>
 <p><a href="https://github.com/radalzubi/imprint/blob/main/LAB.md">Reproduce the checks</a> · <a href="https://github.com/radalzubi/imprint/blob/main/synthesis.py">Original minimal-question search</a></p></details>
-<p><a id="nextLab" href="https://radalzubi.github.io/radalzubi/trial/index.html">Next experiment · Trial →</a></p>
+<p><a id="nextLab" href="https://radalzubi.github.io/radalzubi/trial/index.html">Next project · Trial</a></p>
 </main></body></html>
