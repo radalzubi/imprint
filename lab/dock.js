@@ -409,11 +409,14 @@ palletSvg.onlostpointercapture=()=>{drag=null;};
 el("undo").onclick=()=>removeRow(rows.length-1);
 el("challenge").onclick=newExample;
 function reset() {
+  // Customer changes start a fresh lesson, including its quantity allowance.
+  el("tolerance").value=0;
+  el("lessonLink").value=el("link").value="";
   revision=1;
   rows=[];draft=box(32,32);editing=-1;paused=false;notice="";refresh();
 }
 el("tenant").onchange=reset;
-el("reset").onclick=()=>{el("tolerance").value=0;reset();};
+el("reset").onclick=reset;
 el("tolerance").oninput=()=>{
   if(rows.length===1 && editing<0 && el("tolerance").checkValidity()) {
     draft=Lesson.challenge(rows,allowance())||draft;
