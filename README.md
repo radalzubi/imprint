@@ -1,8 +1,12 @@
 # Imprint
 
+**[Run Imprint →](https://radalzubi.github.io/radalzubi/imprint/index.html)** · [All six experiments](https://radalzubi.github.io/radalzubi/)
+
+Only 32 of 96 cartons arrived. Teach a rule for a corrected bill for 32, then send it to Trial.
+
 [![Verify](https://github.com/radalzubi/imprint/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/radalzubi/imprint/actions/workflows/check.yml)
 
-**[Try Imprint in your browser](https://rad-alzubi.snugcactus.chatgpt.site/imprint/)**
+**[Open the original Imprint demo](https://rad-alzubi.snugcactus.chatgpt.site/imprint/)**
 
 Teach a check in the browser, then export the rule to [Trial](https://rad-alzubi.snugcactus.chatgpt.site/trial/). Browser writes use temporary memory. [Four scripted lessons](vendor_lessons.py) feed a [separate check against public invoice examples](https://github.com/radalzubi/trial/blob/main/EXTERNAL.md).
 
