@@ -57,3 +57,35 @@ for(let t=0;t<=20;t++){
   }
 }
 """], check=True)
+
+    def test_shipment_evidence(self):
+        subprocess.run(["node", "-e", """
+const L=require("./lab/lesson"), W=require("./lab/workflow"), assert=require("node:assert/strict");
+const pay={...L.box(32,32),decision:"clear"}, stop={...pay,decision:"hold"};
+assert.equal(L.policies([]).length,42);
+assert.deepEqual(L.conflict([pay,stop]),[1]);
+assert.throws(()=>L.evidence([{...pay,returned:33}]));
+assert.throws(()=>L.evidence(Array(13).fill(pay)));
+const short={...L.box(95,96),decision:"hold"};
+const opposite={...short,decision:"clear"};
+assert.deepEqual(L.conflict([pay,short,opposite]),[1,2]);
+assert.equal(L.decision([pay,short,pay],0).ready,false);
+assert.equal(L.decision([pay,short],1).ready,false);
+assert.equal(L.decision([pay,short],0).ready,true);
+assert.equal(L.inspect([pay,short],pay,{policy:"two_way",tolerance:0}).blocked,1);
+for(const target of L.policies([])) {
+    const rows=[pay];
+    while(L.policies(rows).length>1) {
+        const next=L.challenge(rows,target.tolerance);
+        assert(L.valid(next));
+        const n=L.policies(rows).length;
+        rows.push({...next,decision:W.decide(target,next)});
+        assert(L.policies(rows).length<n);
+        assert(rows.length<=8);
+    }
+    assert.deepEqual(L.policies(rows),[target]);
+    assert.equal(L.challenge(rows,target.tolerance),null);
+    const draft=W.create("north",target.policy,target.tolerance,rows);
+    assert.deepEqual(draft.examples,rows);
+}
+"""], check=True)
