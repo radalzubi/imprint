@@ -42,3 +42,18 @@ console.log(JSON.stringify(results));
         self.assertEqual(84, len(got) - len(corpus))
         for w in got[len(corpus):]:
             self.assertEqual(w, contract.validate(w))
+
+    def test_allowance_inference(self):
+        subprocess.run(["node","-e","""
+const infer=require('./lab/infer'),W=require('./lab/workflow'),assert=require('node:assert/strict')
+const partial={ordered:96,billed:32,received:32,returned:0,decision:'clear'}
+assert.deepEqual(infer([{...partial,decision:'hold'}],W),{two_way:[],three_way:[]})
+for(let t=0;t<=20;t++){
+  const short={...partial,billed:96,received:95-t}
+  for(const decision of ['clear','hold']){
+    const set=infer([partial,{...short,decision}],W)
+    assert.equal(set.two_way.length,decision==='clear'?21:0)
+    assert.equal(set.three_way.length,decision==='clear'?20-t:t+1)
+  }
+}
+"""], check=True)

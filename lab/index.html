@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Imprint · The receiving dock</title>
 <link rel="stylesheet" href="dock.css">
-<script defer src="workflow.js"></script><script defer src="dock.js"></script>
+<script defer src="workflow.js"></script><script defer src="infer.js"></script><script defer src="dock.js"></script>
 </head><body>
 <header><strong>▰ Imprint</strong><nav><a href="https://radalzubi.github.io/radalzubi/">All labs</a><a href="https://rad-alzubi.snugcactus.chatgpt.site/imprint/">Original studio</a> <a href="https://github.com/radalzubi/imprint/tree/main/lab">Code</a> <a href="https://github.com/radalzubi/imprint/blob/main/test_lab.py">Tests</a></nav></header>
 <main>
@@ -17,6 +17,7 @@
 <div aria-live="polite"><h2 id="prompt"></h2><p id="money"></p></div>
 <div id="actions"></div><p id="explain"></p>
 <div id="candidates" role="status"></div>
+<details><summary>Which allowances still fit?</summary><p id="space"></p><a href="https://github.com/radalzubi/imprint/blob/main/lab/infer.js">Inspect candidate search</a></details>
 <div class="settings"><label>Customer <select id="tenant"><option value="north">North</option><option value="south">South</option></select></label>
 <label>Allowance <input type="number" min="0" max="20" value="0" id="tolerance"> units</label>
 <button id="reset">Restart</button></div>

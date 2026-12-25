@@ -39,8 +39,15 @@ function pallet(x) {
   text("counts",msg);
 }
 
+function showSpace(examples){
+  const {two_way,three_way}=infer(examples,Workflow);
+  const range=a=>!a.length?'none':a.length===1?'+'+a[0]:'+'+a[0]+' through +'+a.at(-1);
+  text('space', (two_way.length+three_way.length)+' of 42 exportable combinations fit your answers. Order only '+range(two_way)+'. Net receipts '+range(three_way)+'. Each extra unit permits $25 more. The selected allowance is a choice, not a learned price limit.');
+}
 function teach(step=1,replay=null) {
   rule = null;
+  const answers=step===1?[]:[{...box(32,32),decision:'clear'}];
+  showSpace(answers);
   el("probe").hidden = el("exports").hidden = true;
   el("approve").hidden = false;
   el("actions").replaceChildren();
@@ -71,6 +78,7 @@ function teach(step=1,replay=null) {
     `3 possibilities · Wait for all 96, check order +${t}, or also check net receipts +${t}.` :
     `2 remain · Full delivery ruled out. Order +${t} permits ${96+t}. Net receipts +${t} permit 95.`);
   function stop(reason,unresolved=false) {
+    if(!unresolved)showSpace([...answers,{...x,decision:'hold'}]);
     text("candidates",unresolved ? `Unresolved · ${step===1?3:2} possibilities at +${t}. Ask a person.` :
       `0 supported rules at +${t}. A full-delivery requirement remains possible.`);
     text("phase","Manual review");
@@ -82,6 +90,7 @@ function teach(step=1,replay=null) {
     rule = Workflow.create(el("tenant").value,policy,t,[
       {...partial,decision:"clear"}, {...short,decision:policy==="two_way"?"clear":"hold"}
     ]);
+    showSpace(rule.examples);
     el("actions").replaceChildren();
     action("Revise answer",()=>teach(2));
     text("phase","03 / Test the lesson");
@@ -92,7 +101,7 @@ function teach(step=1,replay=null) {
     text("candidates",`1 of 2 supported rules at +${t} · ${policy==="two_way"?
       "The receipt gate would have held the second bill." : "The order alone would have cleared the second bill."} The allowance is your input.`);
     text("explain","Change a line below to see the decision and exposure.");
-    text("rule",statement+" Add "+t+" units to each limit. Unknown counts always hold.");
+    text("rule",el("space").textContent+" "+statement+" Add "+t+" units to each limit. Unknown counts always hold.");
     text("json",JSON.stringify(rule,null,2));
     el("probe").hidden=false;
     if(replay) load(replay.x,replay.price);
