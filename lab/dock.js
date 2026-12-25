@@ -3,7 +3,7 @@ const el = id => document.getElementById(id);
 const usd = n => n.toLocaleString("en-US",{style:"currency",currency:"USD"});
 const {box}=Lesson;
 const text = (id,s) => { el(id).textContent = s; };
-let rule;
+let rule, revision=1, prior=null;
 // A packaged sibling stays local, including offline copies.
 const trialUrl=/\/imprint\/(index\.html)?$/.test(location.pathname) ?
   "../trial/index.html" : el("send").getAttribute("href");
@@ -67,6 +67,9 @@ const uiButton=(label,fn,primary=false)=>{
   return b;
 };
 function invalidate() {
+  prior=null;
+  el("standard").value=el("tenant").value;
+  el("proof").hidden=true;
   rule=null;
   el("exports").hidden=el("probe").hidden=el("linkBox").hidden=el("lessonBox").hidden=true;
   el("approve").hidden=false;
@@ -230,6 +233,7 @@ function refresh(allowDraft=false,probe=null) {
   if(ready && allowDraft && editing<0) {
     const {policy,tolerance}=selected[0];
     rule=Workflow.create(el("tenant").value,policy,tolerance,rows);
+    rule.revision=revision;
     const net=policy==="three_way";
     text("phase","Ready / "+rows.length+" examples");
     text("prompt",net?"Order and net receipts":"Order only");
@@ -243,7 +247,7 @@ function refresh(allowDraft=false,probe=null) {
     el("raceLink").href=trialUrl+"#reserveLedger";
     action("Test & export",()=>{
       el("probe").scrollIntoView({block:"start"});
-      el("cases").firstElementChild.focus({preventScroll:true});
+      el("hunt").focus({preventScroll:true});
     },true);
     action("Revise answer",()=>{el("history").lastElementChild.querySelector("button").click();});
     if(rows.length<12) action("Teach another",()=>newExample());
@@ -405,6 +409,7 @@ palletSvg.onlostpointercapture=()=>{drag=null;};
 el("undo").onclick=()=>removeRow(rows.length-1);
 el("challenge").onclick=newExample;
 function reset() {
+  revision=1;
   rows=[];draft=box(32,32);editing=-1;paused=false;notice="";refresh();
 }
 el("tenant").onchange=reset;
@@ -416,7 +421,8 @@ el("tolerance").oninput=()=>{
   refresh(true);
 };
 function lessonState(probe) {
-  return {tenant:el("tenant").value,t:allowance(),rows,draft,editing,paused,probe};
+  const challenge=probe && !el("proof").hidden?{recheck:true,target:el("standard").value}:{};
+  return {tenant:el("tenant").value,t:allowance(),rows,draft,editing,paused,probe,revision,...challenge};
 }
 el("shareLesson").onclick=()=>{
   const probe=rule?{x:probeLine(),price:el("price").valueAsNumber}:null;
@@ -440,6 +446,8 @@ function restore() {
       ],probe:{x:box(r,b,k),price}};
     }
     const {tenant,t,probe}=state;
+    revision=state.revision??1;
+    if(!Number.isInteger(revision)||revision<1||revision>1000000) throw Error();
     const saved=Lesson.evidence(state.rows);
     if(!["north","south"].includes(tenant) || !Number.isInteger(t)||t<0||t>20
       || !Lesson.valid(state.draft) || !Number.isInteger(state.editing)||state.editing< -1
@@ -453,7 +461,85 @@ function restore() {
     editing=state.editing;paused=state.paused;notice="";
     el("tenant").value=tenant;el("tolerance").value=t;
     refresh(!!probe,probe);
+    if(state.recheck===true && rule) {
+      if(["north","south","rate"].includes(state.target)) el("standard").value=state.target;
+      // Shared probes retain the exact price and quantities, even after a manual edit.
+      displaySweep(null,state.target===undefined);
+      el("sweep").scrollIntoView({block:"start"});
+      el("hunt").focus({preventScroll:true});
+    }
   } catch {reset();text("explain","Invalid lesson link. Start a new one.");}
 }
 window.addEventListener("hashchange",restore);
 restore();
+
+function displaySweep(saved=null,inspect=true) {
+  el("lessonBox").hidden=el("linkBox").hidden=true;
+  const target=el("standard").value;
+  const report=Sweep.run(rule,target);
+  const {first,excess,delayed}=report;
+  const count=n=>n.toLocaleString("en-US");
+  el("proof").hidden=false;
+  el("comparison").hidden=!first;
+  el("repair").hidden=true;
+  el("revert").hidden=!prior;
+  text("tally",count(excess+delayed)+" mismatches / 556,101 bills · r"+revision);
+  if(!first) {
+    text("witness",saved?
+      "Same bill rechecked · "+saved.line.billed+" billed, "+(saved.line.received-saved.line.returned)+" kept. "+
+      saved.actual.toUpperCase()+" → "+Workflow.decide(rule,saved.line).toUpperCase()+". All combinations rechecked.":
+      "Every complete shipment matches this target. Try the 5% contract to find a limit of your rule.");
+    text("proposal",saved?"Revised answers are in Shipment evidence. Approve this revision below to replay it in Trial.":
+      "Missing counts, changed prices and overlapping invoices need separate checks below.");
+    return;
+  }
+  const {line,actual,expected,cap,limit}=first;
+  if(inspect) load(line);
+  text("witness",count(excess)+" would clear too much · "+count(delayed)+" would delay valid bills. First failure: "+
+    line.received+" arrived − "+line.returned+" returned. Your rule would "+actual+" the "+
+    usd(line.billed*25)+" bill for "+line.billed+". The target says "+expected+
+    " because "+line.billed+(expected==="clear"?" fits":" exceeds")+" its limit of "+limit+"."+
+    (expected==="hold"?" That is "+usd(25*(line.billed-limit))+" above the target.":" The entire bill would wait."));
+  for(const [id,value] of [["yourCap",cap],["targetCap",limit]]) {
+    text(id,String(value));
+    el(id).nextElementSibling.style.width=100*value/117+"%";
+  }
+  const patch=revision>=1000000?{blocked:false}:Sweep.repair(rule,target);
+  if(!patch) {
+    text("proposal","No exact repair in workflow.v2. Net receipts would need at least +4 to pay 84 on 80, but at most +2 to hold 43 on 40. Order-only pays both. Send percentage terms to review.");
+    return;
+  }
+  if(patch.blocked || revision>=1000000) {
+    text("proposal",patch.blocked?"A distinguishing example needs room. Remove one of the twelve answers before revising.":"Revision limit reached. Restart the lesson.");
+    return;
+  }
+  const edits=patch.changed.map(x=>"#"+(x.index+1)+" → "+x.decision).join(", ");
+  text("proposal","Proposed "+(patch.next.policy==="three_way"?"net receipts":"order only")+" +0 for "+rule.tenant+
+    ". "+(edits?"Change "+edits+". ":"Keep all answers. ")+
+    (patch.add?"Add 96 billed on 95 received → "+patch.next.examples.at(-1).decision+". ":"")+
+    "Approval resets. You can undo this revision.");
+  el("repair").hidden=false;
+  el("repair").onclick=()=>{
+    const savedRule=rule;
+    installRevision(patch.next,target,line);
+    prior=savedRule;
+    displaySweep(first);
+    el("revert").focus();
+  };
+}
+function installRevision(w,target,line) {
+  rows=w.examples.map(x=>({...x}));
+  revision=w.revision;
+  draft=line;
+  el("tolerance").value=w.tolerance;
+  refresh(true);
+  el("standard").value=target;
+}
+el("hunt").onclick=()=>displaySweep();
+el("standard").onchange=()=>displaySweep();
+el("revert").onclick=()=>{
+  if(!prior) return;
+  installRevision(prior,el("standard").value,draft);
+  displaySweep();
+  el("hunt").focus();
+};

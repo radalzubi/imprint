@@ -68,3 +68,11 @@ button:disabled{color:#635f54;background:#e6e3db;cursor:default}
 @media(prefers-reduced-motion:no-preference){#matrix span{transition:background-color .16s,color .16s}}
 #competition{background:#f0e6ca;padding:1rem;border-left:4px solid #943716;margin:1rem 0}
 #competition p{margin:.4rem 0}
+#sweep{padding:1rem;background:#fffdf5;border-block:2px solid;margin:1rem 0}
+#sweep select{max-width:100%}
+#sweep details{border:none;padding-bottom:0}
+#tally{margin:.9rem 0 0;font-size:1.15rem}
+#comparison div{display:grid;grid-template-columns:5em 2em 1fr;align-items:center;margin:.4em 0;font-size:.94em}
+#comparison span{height:.9em;background:#a33411}
+#comparison div+div span{background:#176443}
+#proof button{margin-top:.35rem}

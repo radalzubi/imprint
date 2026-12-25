@@ -8,6 +8,8 @@ Only 32 of 96 cartons arrived. Pay for 32, then decide whether to accept a bill 
 
 The [receiving dock](lab/index.html) runs from bundled assets. Its rule evaluates one matched-price line. If two different bills each claim the same delivered cartons, the receiving dock shows the exposure. Trial runs the separate reservation ledger. Keep real bills out of replay links and downloads.
 
+Try **Pay now** twice, then **Test & export** and **Find the first failure**. Check 556,101 synthetic shipment combinations, inspect the first discrepancy, and revise the lesson or prove why a 5% target cannot be expressed. [Independent counts](test_sweep.py)
+
 [![Verify](https://github.com/radalzubi/imprint/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/radalzubi/imprint/actions/workflows/check.yml)
 
 ## Original studio and local portal
