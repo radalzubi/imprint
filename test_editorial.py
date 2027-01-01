@@ -1,4 +1,5 @@
 """Run the three published decisions against both candidate families."""
+import json
 import subprocess
 import unittest
 
@@ -18,3 +19,20 @@ assert.deepEqual(survivors.map(row => row.length), [42, 41, 1]);
 assert.deepEqual(survivors.map(row => row.filter(p => !p.tolerance).length), [2, 1, 1]);
 assert.deepEqual(survivors[2], [{policy:"two_way", tolerance:0}]);
 """], check=True)
+
+    def test_workflow_exports(self):
+        for lesson, tenant, policy, decisions in (
+            ("dock", "north", "three_way", ["clear", "hold"]),
+            ("printed", "south", "two_way", ["clear", "clear", "hold"]),
+        ):
+            with self.subTest(lesson=lesson):
+                raw = subprocess.check_output(["node", "examples/teach.cjs", lesson])
+                workflow = json.loads(raw)
+                self.assertEqual(workflow["schema"], "workflow.v2")
+                self.assertEqual(workflow["tenant"], tenant)
+                self.assertEqual(workflow["policy"], policy)
+                self.assertEqual(workflow["tolerance"], 0)
+                rows = workflow["examples"]
+                self.assertEqual([r["decision"] for r in rows], decisions)
+                self.assertEqual([(r["received"], r["billed"]) for r in rows],
+                                 [(32, 32), (95, 96), (96, 97)][:len(decisions)])

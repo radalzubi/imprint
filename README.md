@@ -1,12 +1,33 @@
 # Imprint
 
-**[Run Imprint](https://radalzubi.github.io/radalzubi/imprint/index.html)** · [All six experiments](https://radalzubi.github.io/radalzubi/)
+**[Run Imprint](https://radalzubi.github.io/radalzubi/imprint/index.html)** · [Watch 18 seconds](https://radalzubi.github.io/radalzubi/previews/?project=imprint) · [Portfolio](https://radalzubi.github.io/radalzubi/)
 
-A supplier delivers 32 of 96 cartons and bills $800 for those 32. All 42 rules allow payment. [Three sample decisions](test_editorial.py) show how to narrow the possibilities to one when the allowance is unknown.
+A supplier delivers 32 of 96 cartons and bills $800 for those 32. All 42 rules allow payment. What should happen when the supplier bills for 96 and only 95 arrive?
 
-Open [the receiving dock](https://radalzubi.github.io/radalzubi/imprint/index.html#experiment) and choose **Pay now** or **Hold**. Watch which rules fit your answers. With no extra cartons allowed, 95 delivered and 96 billed puts $25 in dispute. Try a return, change the allowance or check the first bill your rule gets wrong.
+Open [the receiving dock](https://radalzubi.github.io/radalzubi/imprint/index.html#experiment). Choose **Pay now** on the first bill, then **Hold** on the second. That $25 shortage identifies a rule that checks both the order and the delivery, with no extra cartons allowed.
 
-Send the rule to [Trial](https://radalzubi.github.io/radalzubi/trial/index.html) to compare how it treats other invoices. Imprint checks one line at a time. Trial’s separate two-invoice test shows why a shared delivery needs its own balance. Use fictional records only.
+[![After two decisions, one rule fits. Check the order and the delivery, subtracting returns.](docs/receiving-dock.jpg)](https://radalzubi.github.io/radalzubi/imprint/index.html#experiment)
+
+## Why one lesson takes two answers and another takes three
+
+Imprint considers two checks, each with 21 possible allowances from 0 to 20 cartons. The table counts every rule that still fits the answers, across **all** allowances. Both lessons start with 96 ordered and no returns.
+
+| Received / billed | Interactive dock | Rules left | Printed example | Rules left |
+| --- | --- | ---: | --- | ---: |
+| 32 / 32 | Pay now | 42 | Pay now | 42 |
+| 95 / 96 | Hold | 1 | Pay now | 41 |
+| 96 / 97 | Already identified | 1 | Hold | 1 |
+
+Only a strict receipt check holds the second bill. Paying it instead rules out just that one check. In the printed example, holding the third bill rules out every allowance of one or more cartons. Only the order check with zero allowance survives.
+
+Run both [lessons](examples/teach.cjs) offline with Node 20+. The second command exports the rule in the screenshot. Use `printed` in place of `dock` to export the other rule.
+
+```sh
+node examples/teach.cjs
+node examples/teach.cjs dock > receipt-rule.json
+```
+
+[Replay those rules in Trial](https://github.com/radalzubi/trial#replay-an-imprint-rule-offline). On 24 fictional invoices, the receipt check matches all 24 of North’s decisions and 16 of South’s. Imprint checks one line at a time. Trial’s [two-invoice experiment](https://radalzubi.github.io/radalzubi/trial/index.html#reserveLedger) shows why a shared delivery needs its own balance. Use fictional records only.
 
 [Run locally and review limits](LAB.md) · [Rule search](lab/lesson.js) · [Interval checks](test_reference.py) · [Checks across 556,101 possible bills](test_sweep.py)
 
