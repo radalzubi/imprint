@@ -1,6 +1,6 @@
 # Imprint
 
-**[Run Imprint](https://radalzubi.github.io/radalzubi/imprint/index.html)** · [Watch 18 seconds](https://radalzubi.github.io/radalzubi/previews/?project=imprint) · [Portfolio](https://radalzubi.github.io/radalzubi/)
+**[Run Imprint](https://radalzubi.github.io/radalzubi/imprint/index.html)** · [Watch the rule change · 0:42](https://radalzubi.github.io/radalzubi/previews/?project=imprint) · [Portfolio](https://radalzubi.github.io/radalzubi/)
 
 A supplier delivers 32 of 96 cartons and bills $800 for those 32. All 42 rules allow payment. What should happen when the supplier bills for 96 and only 95 arrive?
 
